@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Shop Admin</title>
+<style>
+  :root{
+    --primary:#1E88E5; --dark:#1565C0; --bg:#F4F7FB; --text:#1F2937;
+    --muted:#6B7280; --good:#2E7D32; --bad:#D32F2F; --warn:#F57C00;
+    --info:#1565C0; --soft:#E8F1FC; --divider:#E3E8EF;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Myanmar Text","Pyidaungsu",system-ui,sans-serif;
+       background:var(--bg);color:var(--text);font-size:14px}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none !important}
+
+  /* ---------- login ---------- */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login-card{background:#fff;border:1px solid var(--divider);border-radius:16px;
+              padding:32px;width:100%;max-width:400px;box-shadow:0 8px 30px rgba(21,101,192,.08)}
+  .login-card h1{margin:0 0 4px;font-size:26px;color:var(--dark)}
+  .login-card p.sub{margin:0 0 22px;color:var(--muted);font-size:13px}
+  label{display:block;font-size:12px;color:var(--muted);margin:14px 0 5px;font-weight:600}
+  input[type=text],input[type=password],input[type=number]{
+    width:100%;padding:11px 13px;border:1px solid var(--divider);border-radius:10px;
+    font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
+  input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,136,229,.12)}
+  .btn{background:var(--primary);color:#fff;border:none;border-radius:10px;
+       padding:12px 18px;font-size:14px;font-weight:600;width:100%;margin-top:20px}
+  .btn:hover{background:var(--dark)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.small{width:auto;padding:8px 14px;margin:0;font-size:13px}
+  .btn.ghost{background:var(--soft);color:var(--primary)}
+  .btn.ghost:hover{background:#d7e7fa}
+  .btn.danger{background:var(--bad)}
+  .msg{margin-top:14px;font-size:13px;color:var(--bad);min-height:18px;line-height:1.5}
+
+  /* ---------- shell ---------- */
+  header{background:var(--dark);color:#fff;display:flex;align-items:center;
+         padding:12px 18px;gap:8px;position:sticky;top:0;z-index:20}
+  header h2{margin:0;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .act{color:#fff;font-weight:600;font-size:13px;padding:7px 11px;border-radius:8px;
+              background:transparent;border:none}
+  header .act:hover{background:rgba(255,255,255,.14)}
+  .rolebar{padding:6px 18px;font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+  .tabs{display:flex;gap:8px;padding:10px 14px 4px}
+  .tab{flex:1;text-align:center;padding:10px;border-radius:10px;font-weight:700;
+       font-size:13px;background:var(--soft);color:var(--primary);border:none}
+  .tab.active{background:var(--primary);color:#fff}
+  main{padding:8px 14px 40px;max-width:1700px;margin:0 auto}
+
+  .card{background:#fff;border:1px solid var(--divider);border-radius:12px;
+        padding:14px;margin-bottom:10px}
+  .card.click{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+  .card.click:hover{border-color:var(--primary);box-shadow:0 4px 16px rgba(30,136,229,.12)}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .muted{color:var(--muted);font-size:13px;line-height:1.6}
+  .warn{color:var(--warn)} .good{color:var(--good)} .bad{color:var(--bad)}
+  .empty{color:var(--muted);padding:26px 0;text-align:center}
+
+  /* ---------- date strip ---------- */
+  .datestrip{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0 10px}
+  .arrow{background:var(--soft);color:var(--primary);border:none;border-radius:8px;
+         width:36px;height:34px;font-size:15px;font-weight:700}
+  .datechip{background:var(--soft);color:var(--info);font-weight:700;padding:8px 20px;
+            border-radius:20px;border:none;font-size:14px}
+  .statusline{font-size:12px;color:var(--muted);padding:0 4px 8px}
+
+  /* ---------- section chips ---------- */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+  .chip{white-space:nowrap;background:var(--soft);color:var(--primary);border:none;
+        border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700}
+  .chip.active{background:var(--primary);color:#fff}
+
+  /* ---------- table ---------- */
+  .tbl{background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--divider)}
+  .thead{display:flex;background:var(--soft);padding:10px 6px;font-size:12px;font-weight:700}
+  .trow{display:flex;padding:10px 6px;font-size:13px;border-top:1px solid var(--divider);
+        align-items:center}
+  .trow.editable{cursor:pointer}
+  .trow.editable:hover{background:#FFF8E1}
+  .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+  .r{text-align:right}
+  .editbanner{background:#FFF3E0;color:var(--warn);font-size:12px;font-weight:700;
+              padding:7px 10px;border-radius:8px;margin-bottom:8px}
+
+  .kv{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-weight:700}
+  .divider{height:1px;background:var(--divider);margin:4px 0}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;
+           align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:460px;
+         max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 12px;font-size:17px}
+  .modal .row{display:flex;gap:10px;margin-top:18px}
+  .modal .row .btn{margin:0;flex:1}
+  textarea.json{width:100%;min-height:300px;padding:11px 13px;border:1px solid var(--divider);border-radius:10px;
+    font-family:Consolas,"Courier New",monospace;font-size:12px;line-height:1.45;resize:vertical;
+    background:#fff;color:var(--text);tab-size:2}
+  textarea.json:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,136,229,.12)}
+  select.sel{padding:10px 12px;border:1px solid var(--divider);border-radius:10px;font-size:14px;background:#fff;
+    font-family:inherit;color:var(--text)}
+  .evbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+  .evbar .btn{width:auto;margin:0;padding:9px 16px}
+  .evrow{display:flex;gap:12px;align-items:center}
+  .evrow .grow{flex:1;min-width:0}
+  .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700}
+  .pill.on{background:#DCFCE7;color:#15803D}.pill.off{background:#F1F5F9;color:#64748B}
+  .shoplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;
+    max-height:190px;overflow:auto;border:1px solid var(--divider);border-radius:10px;padding:10px;margin-top:6px}
+  .shoplist label{margin:0;font-weight:500;color:var(--text);font-size:13px;display:flex;gap:7px;align-items:center}
+  .chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;margin:14px 0 4px;color:var(--text)}
+  .note{font-size:11px;color:var(--warn);line-height:1.5;margin-top:12px}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+         background:#1F2937;color:#fff;padding:12px 20px;border-radius:10px;
+         font-size:13px;z-index:99;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  .toast.err{background:var(--bad)}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);
+           border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;
+           vertical-align:-2px;margin-right:7px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .stockitem{padding:9px 0;border-top:1px solid var(--divider);cursor:pointer}
+  .stockitem:first-child{border-top:none}
+  .stocktop{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+  .hist{font-size:12px;color:var(--text);padding:4px 0 4px 10px;line-height:1.6}
+  .shopnav{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .shopnav .mid{flex:1;text-align:center;font-weight:700;color:var(--dark);min-width:160px}
+  .shopnav .mid small{display:block;font-weight:600;color:var(--muted);font-size:11px}
+  .attwrap{overflow-x:auto;background:#fff;border:1px solid var(--divider);border-radius:10px}
+  table.att{border-collapse:separate;border-spacing:0;font-size:11px;width:100%;table-layout:fixed}
+  table.att th,table.att td{border-right:1px solid var(--divider);border-bottom:1px solid var(--divider);
+    text-align:center;padding:0;height:38px;line-height:1.3;overflow:hidden}
+  table.att th{background:var(--soft);height:30px;font-weight:700}
+  table.att .nm{width:132px;padding:0 8px;text-align:center;white-space:nowrap;text-overflow:ellipsis;
+    font-weight:600;font-size:12px;border-right:2px solid var(--divider);background:#fff}
+  table.att th.nm{background:var(--soft)}
+  table.att th.sum,table.att td.sum{width:40px}
+  table.att tr.gap td{height:6px;border:none;background:var(--bg)}
+  table.att td.today,table.att th.today{background:#FFF3B0}
+  table.att td.before{background:#DDDDDD}
+  table.att .late{color:#D32F2F;font-weight:700}
+  table.att .ok{color:#1565C0;font-weight:600}
+  table.att .off{color:#D32F2F;font-weight:700;font-size:10px}
+  table.att td.sum{font-weight:700;background:#fff}
+  table.sal{width:100%;border-collapse:collapse;font-size:13px}
+  table.sal th{background:var(--soft);padding:9px 8px;text-align:right;font-size:12px}
+  table.sal td{padding:9px 8px;text-align:right;border-top:1px solid var(--divider)}
+  table.sal th:first-child,table.sal td:first-child{text-align:left}
+  table.sal tr.total td{font-weight:800;border-top:2px solid var(--divider);background:#fafcff}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <form class="login-card" id="loginForm" autocomplete="on" novalidate>
+    <h1>Shop Admin</h1>
+    <p class="sub">Admin အကောင့်နဲ့ ဝင်ပါ</p>
+    <label for="email">Email</label>
+    <input id="email" type="text" autocomplete="username" placeholder="admin@example.com">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <label class="rem" style="display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-size:13px;color:var(--text);font-weight:600;cursor:pointer"><input type="checkbox" id="remember" checked style="width:16px;height:16px;margin:0"> Login ကို မှတ်ထားမယ်</label>
+    <button class="btn" id="loginBtn" type="submit">Login</button>
+    <div style="text-align:center;margin-top:14px"><a href="#" id="resetLink" style="color:var(--primary);font-size:13px;font-weight:600;text-decoration:none">Password မေ့နေပါသလား? Reset link တောင်းမယ်</a></div>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header>
+    <h2 id="title">Shop Admin</h2>
+    <button class="act" id="refreshBtn">Refresh</button>
+    <button class="act" id="logoutBtn">Logout</button>
+  </header>
+  <div class="rolebar" id="rolebar"></div>
+  <div class="tabs" id="tabs"></div>
+  <main id="main"></main>
+</div>
+
+<script>
+const EVENT_TEMPLATES = {"Test (ဒီနေ့ပဲ ချက်ချင်းစမ်းမယ်)":{"when":{"always":true},"show":"perOpen","scene":{"duration":5200,"layers":[{"emitter":{"shape":"star","colors":["#FFC107","#FF5722","#4CAF50","#2196F3","#E91E63"],"motion":"burst","count":50,"start":300,"x":"50%","y":"40%","size":[10,20],"speed":[80,320],"spin":[-200,200],"life":[900,1800]}},{"sprite":{"emoji":"🎉","size":72,"x":"50%","keys":[{"t":0,"y":"-10%"},{"t":1200,"y":"40%","ease":"bounce"},{"t":4200,"y":"40%"},{"t":5000,"y":"-10%","ease":"in"}]}},{"text":{"value":"Event OK · {shop}","size":20,"bold":true,"color":"#1565C0","x":"50%","y":"55%","keys":[{"t":0,"alpha":0},{"t":800,"alpha":1},{"t":4200,"alpha":1},{"t":5000,"alpha":0}]}}]}},"Christmas (Dec 24-26)":{"when":{"yearly":["12-24..12-26"]},"show":"perDay","scene":{"duration":13000,"layers":[{"sprite":{"shape":"circle","color":"#F44336","w":10,"h":10,"x":"5%","y":"2.5%","repeat":true,"t0":0,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#FFC107","w":10,"h":10,"x":"15%","y":"4.5%","repeat":true,"t0":140,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#4CAF50","w":10,"h":10,"x":"25%","y":"2.5%","repeat":true,"t0":280,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#2196F3","w":10,"h":10,"x":"35%","y":"4.5%","repeat":true,"t0":420,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#E91E63","w":10,"h":10,"x":"45%","y":"2.5%","repeat":true,"t0":560,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#FF9800","w":10,"h":10,"x":"55%","y":"4.5%","repeat":true,"t0":700,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#F44336","w":10,"h":10,"x":"65%","y":"2.5%","repeat":true,"t0":840,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#FFC107","w":10,"h":10,"x":"75%","y":"4.5%","repeat":true,"t0":980,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#4CAF50","w":10,"h":10,"x":"85%","y":"2.5%","repeat":true,"t0":1120,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"circle","color":"#2196F3","w":10,"h":10,"x":"95%","y":"4.5%","repeat":true,"t0":1260,"keys":[{"t":0,"alpha":0.25},{"t":500,"alpha":1,"ease":"inOut"},{"t":1000,"alpha":0.25,"ease":"inOut"}]}},{"sprite":{"shape":"rect","color":"#B71C1C","w":"86%","h":54,"radius":18,"x":"50%","y":"11%","keys":[{"t":0,"alpha":0},{"t":700,"alpha":0.95},{"t":11000,"alpha":0.95},{"t":12500,"alpha":0}]}},{"text":{"value":"Merry Christmas! 🎄","size":26,"bold":true,"color":"#FFFFFF","x":"50%","y":"11%","keys":[{"t":0,"alpha":0,"scale":0.6},{"t":900,"alpha":1,"scale":1,"ease":"back"},{"t":11000,"alpha":1},{"t":12500,"alpha":0}]}},{"sprite":{"emoji":"🛷","size":52,"y":"26%","keys":[{"t":600,"x":"-30%","y":"26%","rotate":-6},{"t":2400,"x":"50%","y":"23%","rotate":4,"ease":"inOut"},{"t":4200,"x":"120%","y":"27%","rotate":-4,"ease":"inOut"}]}},{"sprite":{"emoji":"🦌","size":40,"dx":46,"y":"26%","keys":[{"t":600,"x":"-30%","y":"26%","rotate":-6},{"t":2400,"x":"50%","y":"23%","rotate":4,"ease":"inOut"},{"t":4200,"x":"120%","y":"27%","rotate":-4,"ease":"inOut"}]}},{"sprite":{"emoji":"🦌","size":40,"dx":84,"y":"26%","keys":[{"t":600,"x":"-30%","y":"26%","rotate":-6},{"t":2400,"x":"50%","y":"23%","rotate":4,"ease":"inOut"},{"t":4200,"x":"120%","y":"27%","rotate":-4,"ease":"inOut"}]}},{"sprite":{"shape":"rect","color":"#C62828","w":230,"h":60,"radius":10,"dx":165,"x":"38%","y":"30%","keys":[{"t":0,"x":"145%","y":"30%"},{"t":4000,"x":"145%"},{"t":5600,"x":"38%","ease":"out"},{"t":6900},{"t":8400,"x":"145%","ease":"in"}]}},{"sprite":{"shape":"rect","color":"#B71C1C","w":8,"h":60,"dx":120,"x":"38%","y":"30%","keys":[{"t":0,"x":"145%","y":"30%"},{"t":4000,"x":"145%"},{"t":5600,"x":"38%","ease":"out"},{"t":6900},{"t":8400,"x":"145%","ease":"in"}]}},{"sprite":{"shape":"rect","color":"#90A4AE","w":34,"h":80,"radius":17,"dx":44,"x":"38%","y":"30%","keys":[{"t":0,"x":"145%","y":"30%"},{"t":4000,"x":"145%"},{"t":5600,"x":"38%","ease":"out"},{"t":6900},{"t":8400,"x":"145%","ease":"in"}]}},{"sprite":{"shape":"rect","color":"#FFFFFF","w":28,"h":74,"radius":14,"dx":44,"x":"38%","y":"30%","keys":[{"t":0,"x":"145%","y":"30%"},{"t":4000,"x":"145%"},{"t":5600,"x":"38%","ease":"out"},{"t":6900},{"t":8400,"x":"145%","ease":"in"}]}},{"sprite":{"viewBox":[100,100],"size":84,"fill":"#FFFFFF","stroke":"#78909C","strokeWidth":3,"path":"M85,30 C85,18 72,12 58,14 L35,20 C20,24 12,34 12,48 C12,62 22,72 38,74 L62,76 C78,76 86,66 85,52 Z","x":"38%","y":"30%","keys":[{"t":0,"x":"145%","y":"30%"},{"t":4000,"x":"145%"},{"t":5600,"x":"38%","ease":"out"},{"t":6900},{"t":8400,"x":"145%","ease":"in"}]}},{"sprite":{"viewBox":[100,100],"size":84,"fill":"#FFFFFF","stroke":"#78909C","strokeWidth":3,"path":"M44,70 C38,88 50,98 62,90 C70,84 68,74 64,70 Z","x":"38%","y":"30%","keys":[{"t":0,"x":"145%","y":"30%"},{"t":4000,"x":"145%"},{"t":5600,"x":"38%","ease":"out"},{"t":6900},{"t":8400,"x":"145%","ease":"in"}]}},{"sprite":{"emoji":"🎁","size":44,"x":"38%","dy":-4,"keys":[{"t":0,"y":"34%","alpha":0},{"t":6399,"y":"34%","alpha":0},{"t":6400,"y":"34%","alpha":1},{"t":7700,"y":"84%","ease":"bounce"},{"t":11000,"alpha":1},{"t":12500,"alpha":0}]}},{"emitter":{"emoji":["✨","⭐"],"motion":"burst","count":22,"start":7700,"x":"38%","y":"84%","size":[12,24],"speed":[60,220],"life":[700,1500]}},{"sprite":{"emoji":"🎄","size":84,"x":"80%","keys":[{"t":0,"y":"120%","alpha":1},{"t":7900,"y":"120%"},{"t":9000,"y":"83%","ease":"elastic"},{"t":11000,"y":"83%"},{"t":12500,"y":"120%","ease":"in"}]}}]},"ambient":{"layers":[{"emitter":{"shape":"circle","colors":["#FFFFFF","#E3F2FD","#BBDEFB"],"motion":"fall","rate":16,"max":90,"size":[4,10],"speed":[30,75],"drift":[-15,15],"sway":14,"life":[9000,14000]}},{"emitter":{"shape":"circle","colors":["#FFFFFF","#BBDEFB","#90CAF9"],"motion":"fall","rate":5,"max":30,"size":[9,16],"speed":[22,45],"drift":[-10,10],"sway":22,"alpha":0.9,"life":[12000,18000]}}]}},"Halloween (Oct 31)":{"when":{"yearly":["10-31"]},"show":"perDay","scene":{"duration":11000,"layers":[{"sprite":{"shape":"rect","color":"#1A0033","w":"100%","h":"100%","x":"50%","y":"50%","keys":[{"t":0,"alpha":0},{"t":1200,"alpha":0.4},{"t":8500,"alpha":0.4},{"t":10500,"alpha":0}]}},{"emitter":{"emoji":["🦇"],"motion":"float","rate":2,"max":10,"size":[26,42],"speed":[10,40],"drift":[-90,90],"sway":25,"life":[3000,6000],"end":9500}},{"sprite":{"emoji":"👻","size":64,"alpha":0.9,"keys":[{"t":500,"x":"-12%","y":"34%"},{"t":3000,"x":"35%","y":"28%","ease":"inOut"},{"t":5500,"x":"65%","y":"38%","ease":"inOut"},{"t":8500,"x":"112%","y":"30%","ease":"inOut"}]}},{"sprite":{"emoji":"🎃","size":84,"x":"50%","keys":[{"t":0,"y":"115%"},{"t":1500,"y":"82%","ease":"bounce"},{"t":8800,"y":"82%"},{"t":10000,"y":"115%","ease":"in"}]}},{"sprite":{"shape":"rect","color":"#E65100","w":"86%","h":54,"radius":18,"x":"50%","y":"11%","keys":[{"t":0,"alpha":0},{"t":900,"alpha":0.95},{"t":8800,"alpha":0.95},{"t":10000,"alpha":0}]}},{"text":{"value":"Happy Halloween! 🎃","size":26,"bold":true,"color":"#FFFFFF","x":"50%","y":"11%","keys":[{"t":0,"alpha":0,"scale":0.6},{"t":1000,"alpha":1,"scale":1,"ease":"elastic"},{"t":8800,"alpha":1},{"t":10000,"alpha":0}]}}]}},"Thingyan 2027 (Apr 13-17)":{"when":{"dates":["2027-04-13..2027-04-17"]},"show":"perDay","scene":{"duration":12000,"layers":[{"emitter":{"shape":"circle","colors":["#4FC3F7","#29B6F6","#81D4FA","#E1F5FE","#0288D1"],"motion":"fountain","x":"8%","y":"102%","spread":[10,40],"rate":34,"max":90,"size":[6,14],"speed":[190,280],"life":[1400,2400],"gravity":520,"end":9500}},{"emitter":{"shape":"circle","colors":["#4FC3F7","#29B6F6","#81D4FA","#E1F5FE","#0288D1"],"motion":"fountain","x":"92%","y":"102%","spread":[-40,-10],"rate":34,"max":90,"size":[6,14],"speed":[190,280],"life":[1400,2400],"gravity":520,"end":9500}},{"emitter":{"emoji":["🌼"],"motion":"fall","rate":4,"max":30,"size":[20,32],"speed":[40,90],"drift":[-20,20],"spin":[-60,60],"sway":16,"life":[8000,12000],"end":9500}},{"sprite":{"shape":"rect","color":"#0277BD","w":"86%","h":54,"radius":18,"x":"50%","y":"11%","keys":[{"t":0,"alpha":0},{"t":800,"alpha":0.95},{"t":9000,"alpha":0.95},{"t":10500,"alpha":0}]}},{"text":{"value":"Happy Thingyan! 💦","size":26,"bold":true,"color":"#FFFFFF","x":"50%","y":"11%","keys":[{"t":0,"alpha":0,"scale":0.6},{"t":900,"alpha":1,"scale":1,"ease":"back"},{"t":9000,"alpha":1},{"t":10500,"alpha":0}]}}]}},"New Year (Dec 31 - Jan 1)":{"when":{"yearly":["12-31..01-01"]},"show":"perDay","scene":{"duration":26000,"layers":[{"sprite":{"shape":"rect","gradient":["#0B1026","#4A2379"],"w":"100%","h":"100%","x":"50%","y":"50%","keys":[{"t":0,"alpha":0},{"t":900,"alpha":1},{"t":24000,"alpha":1},{"t":26000,"alpha":0}]}},{"sprite":{"shape":"star","color":"#FFF59D","w":15,"h":15,"x":"61%","y":"38%","repeat":true,"t0":520,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#B3E5FC","w":10,"h":10,"x":"79%","y":"15%","repeat":true,"t0":487,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFFFFF","w":10,"h":10,"x":"84%","y":"42%","repeat":true,"t0":457,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#B3E5FC","w":9,"h":9,"x":"42%","y":"12%","repeat":true,"t0":829,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#B3E5FC","w":8,"h":8,"x":"92%","y":"43%","repeat":true,"t0":405,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#B3E5FC","w":10,"h":10,"x":"61%","y":"44%","repeat":true,"t0":15,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFFFFF","w":8,"h":8,"x":"71%","y":"7%","repeat":true,"t0":194,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFF59D","w":8,"h":8,"x":"34%","y":"41%","repeat":true,"t0":334,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#B3E5FC","w":11,"h":11,"x":"60%","y":"40%","repeat":true,"t0":239,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFFFFF","w":15,"h":15,"x":"85%","y":"21%","repeat":true,"t0":678,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFF59D","w":12,"h":12,"x":"14%","y":"32%","repeat":true,"t0":564,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFFFFF","w":13,"h":13,"x":"14%","y":"19%","repeat":true,"t0":525,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#B3E5FC","w":9,"h":9,"x":"40%","y":"4%","repeat":true,"t0":784,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFF59D","w":9,"h":9,"x":"17%","y":"28%","repeat":true,"t0":395,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#FFFFFF","w":8,"h":8,"x":"12%","y":"4%","repeat":true,"t0":214,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"shape":"star","color":"#B3E5FC","w":14,"h":14,"x":"10%","y":"33%","repeat":true,"t0":406,"keys":[{"t":0,"alpha":0.15,"scale":0.7},{"t":700,"alpha":1,"scale":1.15,"ease":"inOut"},{"t":1400,"alpha":0.15,"scale":0.7,"ease":"inOut"}]}},{"sprite":{"emoji":"🌙","size":62,"x":"84%","y":"11%","keys":[{"t":0,"alpha":0},{"t":1200,"alpha":1},{"t":24000,"alpha":1},{"t":26000,"alpha":0}]}},{"sprite":{"path":"M0,160 V73 H53 V160 Z M55,160 V38 H114 V160 Z M114,160 V46 H174 V160 Z M175,160 V99 H229 V160 Z M230,160 V58 H267 V160 Z M270,160 V74 H331 V160 Z M334,160 V92 H385 V160 Z M389,160 V104 H430 V160 Z M431,160 V70 H478 V160 Z M479,160 V56 H540 V160 Z M541,160 V96 H599 V160 Z","viewBox":[600,160],"size":600,"fill":"#2A2F63","x":"50%","y":"100%","dy":-80,"keys":[{"t":0,"y":"112%","alpha":0},{"t":400,"alpha":1},{"t":1800,"y":"100%","ease":"out"},{"t":24000,"y":"100%","alpha":1},{"t":26000,"alpha":0}]}},{"sprite":{"path":"M0,160 V91 H42 V160 Z M44,160 V122 H80 V160 Z M81,160 V130 H130 V160 Z M132,160 V101 H176 V160 Z M180,160 V109 H210 V160 Z M214,160 V86 H261 V160 Z M261,160 V106 H312 V160 Z M313,160 V102 H363 V160 Z M366,160 V120 H399 V160 Z M400,160 V123 H429 V160 Z M430,160 V75 H474 V160 Z M478,160 V81 H508 V160 Z M511,160 V83 H564 V160 Z M564,160 V117 H601 V160 Z","viewBox":[600,160],"size":600,"fill":"#12173A","x":"50%","y":"100%","dy":-80,"keys":[{"t":0,"y":"112%","alpha":0},{"t":400,"alpha":1},{"t":1800,"y":"100%","ease":"out"},{"t":24000,"y":"100%","alpha":1},{"t":26000,"alpha":0}]}},{"sprite":{"path":"M251,145 h5 v7 h-5 Z M565,86 h5 v7 h-5 Z M386,147 h5 v7 h-5 Z M493,150 h5 v7 h-5 Z M75,147 h5 v7 h-5 Z M21,130 h5 v7 h-5 Z M273,140 h5 v7 h-5 Z M247,94 h5 v7 h-5 Z M489,139 h5 v7 h-5 Z M570,130 h5 v7 h-5 Z M414,89 h5 v7 h-5 Z M245,89 h5 v7 h-5 Z M543,119 h5 v7 h-5 Z M23,78 h5 v7 h-5 Z M171,145 h5 v7 h-5 Z M51,108 h5 v7 h-5 Z M39,104 h5 v7 h-5 Z M492,146 h5 v7 h-5 Z M404,124 h5 v7 h-5 Z M412,143 h5 v7 h-5 Z M463,87 h5 v7 h-5 Z M382,82 h5 v7 h-5 Z M44,87 h5 v7 h-5 Z M514,97 h5 v7 h-5 Z M272,125 h5 v7 h-5 Z M316,123 h5 v7 h-5 Z M527,119 h5 v7 h-5 Z M367,138 h5 v7 h-5 Z M425,144 h5 v7 h-5 Z M245,113 h5 v7 h-5 Z M37,105 h5 v7 h-5 Z M175,111 h5 v7 h-5 Z M562,143 h5 v7 h-5 Z M590,83 h5 v7 h-5 Z M224,143 h5 v7 h-5 Z M281,106 h5 v7 h-5 Z M135,78 h5 v7 h-5 Z M501,131 h5 v7 h-5 Z M98,114 h5 v7 h-5 Z M76,122 h5 v7 h-5 Z M162,72 h5 v7 h-5 Z M308,124 h5 v7 h-5 Z M433,85 h5 v7 h-5 Z M53,147 h5 v7 h-5 Z M54,118 h5 v7 h-5 Z M346,140 h5 v7 h-5 Z M293,134 h5 v7 h-5 Z M249,74 h5 v7 h-5 Z M325,70 h5 v7 h-5 Z M86,83 h5 v7 h-5 Z M556,74 h5 v7 h-5 Z M210,122 h5 v7 h-5 Z M306,148 h5 v7 h-5 Z M277,89 h5 v7 h-5 Z M51,113 h5 v7 h-5 Z M329,116 h5 v7 h-5 Z M149,118 h5 v7 h-5 Z M393,128 h5 v7 h-5 Z M540,119 h5 v7 h-5 Z M580,83 h5 v7 h-5 Z M527,104 h5 v7 h-5 Z M449,100 h5 v7 h-5 Z M316,125 h5 v7 h-5 Z M272,136 h5 v7 h-5 Z M318,140 h5 v7 h-5 Z M355,71 h5 v7 h-5 Z M433,144 h5 v7 h-5 Z M330,72 h5 v7 h-5 Z M393,148 h5 v7 h-5 Z M144,77 h5 v7 h-5 Z","viewBox":[600,160],"size":600,"fill":"#FFD54F","x":"50%","y":"100%","dy":-80,"alpha":0.9,"keys":[{"t":0,"y":"112%","alpha":0},{"t":400,"alpha":1},{"t":1800,"y":"100%","ease":"out"},{"t":24000,"y":"100%","alpha":1},{"t":26000,"alpha":0}]}},{"sprite":{"shape":"circle","color":"#FFC107","w":212,"h":212,"x":"50%","y":"34%","scale":0,"alpha":0,"keys":[{"t":700,"scale":0,"alpha":0},{"t":701,"alpha":1},{"t":1600,"scale":1,"ease":"elastic"},{"t":6900,"scale":1},{"t":7700,"scale":0,"ease":"in"}]}},{"sprite":{"shape":"circle","color":"#FFF8E1","w":190,"h":190,"x":"50%","y":"34%","scale":0,"alpha":0,"keys":[{"t":700,"scale":0,"alpha":0},{"t":701,"alpha":1},{"t":1600,"scale":1,"ease":"elastic"},{"t":6900,"scale":1},{"t":7700,"scale":0,"ease":"in"}]}},{"sprite":{"path":"M50.0,6.0 L50.0,15.0 M72.0,11.9 L69.0,17.1 M88.1,28.0 L82.9,31.0 M94.0,50.0 L85.0,50.0 M88.1,72.0 L82.9,69.0 M72.0,88.1 L69.0,82.9 M50.0,94.0 L50.0,85.0 M28.0,88.1 L31.0,82.9 M11.9,72.0 L17.1,69.0 M6.0,50.0 L15.0,50.0 M11.9,28.0 L17.1,31.0 M28.0,11.9 L31.0,17.1","viewBox":[100,100],"size":190,"stroke":"#455A64","strokeWidth":2.6,"x":"50%","y":"34%","scale":0,"alpha":0,"keys":[{"t":700,"scale":0,"alpha":0},{"t":701,"alpha":1},{"t":1600,"scale":1,"ease":"elastic"},{"t":6900,"scale":1},{"t":7700,"scale":0,"ease":"in"}]}},{"sprite":{"path":"M50,54 L50,30","viewBox":[100,100],"size":190,"stroke":"#263238","strokeWidth":4.2,"x":"50%","y":"34%","scale":0,"alpha":0,"keys":[{"t":700,"scale":0,"alpha":0},{"t":701,"alpha":1},{"t":1200,"rotate":330},{"t":1600,"scale":1,"ease":"elastic"},{"t":6800,"rotate":360,"ease":"inOut"},{"t":6900,"scale":1},{"t":7700,"scale":0,"ease":"in"}]}},{"sprite":{"path":"M50,54 L50,11","viewBox":[100,100],"size":190,"stroke":"#C62828","strokeWidth":2.6,"x":"50%","y":"34%","scale":0,"alpha":0,"keys":[{"t":700,"scale":0,"alpha":0},{"t":701,"alpha":1},{"t":1200,"rotate":0},{"t":1600,"scale":1,"ease":"elastic"},{"t":6800,"rotate":720,"ease":"inOut"},{"t":6900,"scale":1},{"t":7700,"scale":0,"ease":"in"}]}},{"sprite":{"shape":"circle","color":"#263238","w":14,"h":14,"x":"50%","y":"34%","scale":0,"alpha":0,"keys":[{"t":700,"scale":0,"alpha":0},{"t":701,"alpha":1},{"t":1600,"scale":1,"ease":"elastic"},{"t":6900,"scale":1},{"t":7700,"scale":0,"ease":"in"}]}},{"text":{"value":"5","size":120,"bold":true,"color":"#3E2723","x":"50%","y":"64%","dx":5,"dy":6,"keys":[{"t":0,"alpha":0},{"t":3000,"alpha":0,"scale":0.2},{"t":3001,"alpha":1},{"t":3260,"scale":1.2,"ease":"back"},{"t":3700,"scale":1.2,"alpha":1},{"t":3880,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"5","size":120,"bold":true,"color":"#FFC107","x":"50%","y":"64%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0},{"t":3000,"alpha":0,"scale":0.2},{"t":3001,"alpha":1},{"t":3260,"scale":1.2,"ease":"back"},{"t":3700,"scale":1.2,"alpha":1},{"t":3880,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"4","size":120,"bold":true,"color":"#3E2723","x":"50%","y":"64%","dx":5,"dy":6,"keys":[{"t":0,"alpha":0},{"t":3900,"alpha":0,"scale":0.2},{"t":3901,"alpha":1},{"t":4160,"scale":1.2,"ease":"back"},{"t":4600,"scale":1.2,"alpha":1},{"t":4780,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"4","size":120,"bold":true,"color":"#FFC107","x":"50%","y":"64%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0},{"t":3900,"alpha":0,"scale":0.2},{"t":3901,"alpha":1},{"t":4160,"scale":1.2,"ease":"back"},{"t":4600,"scale":1.2,"alpha":1},{"t":4780,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"3","size":120,"bold":true,"color":"#3E2723","x":"50%","y":"64%","dx":5,"dy":6,"keys":[{"t":0,"alpha":0},{"t":4800,"alpha":0,"scale":0.2},{"t":4801,"alpha":1},{"t":5060,"scale":1.2,"ease":"back"},{"t":5500,"scale":1.2,"alpha":1},{"t":5680,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"3","size":120,"bold":true,"color":"#FFC107","x":"50%","y":"64%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0},{"t":4800,"alpha":0,"scale":0.2},{"t":4801,"alpha":1},{"t":5060,"scale":1.2,"ease":"back"},{"t":5500,"scale":1.2,"alpha":1},{"t":5680,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"2","size":120,"bold":true,"color":"#3E2723","x":"50%","y":"64%","dx":5,"dy":6,"keys":[{"t":0,"alpha":0},{"t":5700,"alpha":0,"scale":0.2},{"t":5701,"alpha":1},{"t":5960,"scale":1.2,"ease":"back"},{"t":6400,"scale":1.2,"alpha":1},{"t":6580,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"2","size":120,"bold":true,"color":"#FFC107","x":"50%","y":"64%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0},{"t":5700,"alpha":0,"scale":0.2},{"t":5701,"alpha":1},{"t":5960,"scale":1.2,"ease":"back"},{"t":6400,"scale":1.2,"alpha":1},{"t":6580,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"1","size":120,"bold":true,"color":"#3E2723","x":"50%","y":"64%","dx":5,"dy":6,"keys":[{"t":0,"alpha":0},{"t":6600,"alpha":0,"scale":0.2},{"t":6601,"alpha":1},{"t":6860,"scale":1.2,"ease":"back"},{"t":7300,"scale":1.2,"alpha":1},{"t":7480,"scale":1.9,"alpha":0,"ease":"in"}]}},{"text":{"value":"1","size":120,"bold":true,"color":"#FFC107","x":"50%","y":"64%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0},{"t":6600,"alpha":0,"scale":0.2},{"t":6601,"alpha":1},{"t":6860,"scale":1.2,"ease":"back"},{"t":7300,"scale":1.2,"alpha":1},{"t":7480,"scale":1.9,"alpha":0,"ease":"in"}]}},{"sprite":{"shape":"rect","color":"#FFFFFF","w":"100%","h":"100%","x":"50%","y":"50%","keys":[{"t":0,"alpha":0},{"t":7650,"alpha":0},{"t":7800,"alpha":0.95},{"t":8500,"alpha":0}]}},{"emitter":{"shape":"circle","colors":["#FFD54F","#FFCA28","#FFFFFF","#FFAB40"],"motion":"burst","count":34,"start":7800,"every":800,"end":17500,"x":{"rand":["14%","86%"]},"y":{"rand":["10%","40%"]},"size":[5,11],"speed":[90,250],"gravity":240,"life":[1000,1900]}},{"emitter":{"shape":"star","colors":["#FF4081","#F50057","#FF80AB","#E040FB"],"motion":"burst","count":34,"start":8200,"every":1000,"end":17500,"x":{"rand":["14%","86%"]},"y":{"rand":["10%","40%"]},"size":[5,11],"speed":[90,250],"gravity":240,"life":[1000,1900]}},{"emitter":{"shape":"circle","colors":["#18FFFF","#69F0AE","#40C4FF","#B2FF59"],"motion":"burst","count":34,"start":8700,"every":1200,"end":17500,"x":{"rand":["14%","86%"]},"y":{"rand":["10%","40%"]},"size":[5,11],"speed":[90,250],"gravity":240,"life":[1000,1900]}},{"emitter":{"emoji":["✨","🎆","🎇"],"motion":"burst","count":6,"start":9500,"every":1500,"end":17500,"x":{"rand":["15%","85%"]},"y":{"rand":["12%","38%"]},"size":[26,42],"speed":[40,120],"gravity":60,"life":[1200,2000]}},{"text":{"value":"HAPPY","size":54,"bold":true,"color":"#311B92","x":"50%","y":"19%","dx":-3,"dy":-3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9000,"alpha":0,"y":"-20%"},{"t":9001,"alpha":1},{"t":10200,"y":"19%","ease":"bounce"},{"t":10850,"rotate":3,"ease":"inOut"},{"t":11500,"rotate":-3,"ease":"inOut"},{"t":12150,"rotate":3,"ease":"inOut"},{"t":12800,"rotate":-3,"ease":"inOut"},{"t":13450,"rotate":3,"ease":"inOut"},{"t":14100,"rotate":-3,"ease":"inOut"},{"t":14750,"rotate":3,"ease":"inOut"},{"t":15400,"rotate":-3,"ease":"inOut"},{"t":16050,"rotate":3,"ease":"inOut"},{"t":16700,"rotate":-3,"ease":"inOut"},{"t":17350,"rotate":3,"ease":"inOut"},{"t":18000,"rotate":-3,"ease":"inOut"},{"t":18650,"rotate":3,"ease":"inOut"},{"t":19300,"rotate":-3,"ease":"inOut"},{"t":19950,"rotate":3,"ease":"inOut"},{"t":20600,"rotate":-3,"ease":"inOut"},{"t":21250,"rotate":3,"ease":"inOut"},{"t":21900,"rotate":-3,"ease":"inOut"},{"t":22550,"rotate":3,"ease":"inOut"},{"t":22300,"y":"19%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"HAPPY","size":54,"bold":true,"color":"#311B92","x":"50%","y":"19%","dx":3,"dy":-3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9000,"alpha":0,"y":"-20%"},{"t":9001,"alpha":1},{"t":10200,"y":"19%","ease":"bounce"},{"t":10850,"rotate":3,"ease":"inOut"},{"t":11500,"rotate":-3,"ease":"inOut"},{"t":12150,"rotate":3,"ease":"inOut"},{"t":12800,"rotate":-3,"ease":"inOut"},{"t":13450,"rotate":3,"ease":"inOut"},{"t":14100,"rotate":-3,"ease":"inOut"},{"t":14750,"rotate":3,"ease":"inOut"},{"t":15400,"rotate":-3,"ease":"inOut"},{"t":16050,"rotate":3,"ease":"inOut"},{"t":16700,"rotate":-3,"ease":"inOut"},{"t":17350,"rotate":3,"ease":"inOut"},{"t":18000,"rotate":-3,"ease":"inOut"},{"t":18650,"rotate":3,"ease":"inOut"},{"t":19300,"rotate":-3,"ease":"inOut"},{"t":19950,"rotate":3,"ease":"inOut"},{"t":20600,"rotate":-3,"ease":"inOut"},{"t":21250,"rotate":3,"ease":"inOut"},{"t":21900,"rotate":-3,"ease":"inOut"},{"t":22550,"rotate":3,"ease":"inOut"},{"t":22300,"y":"19%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"HAPPY","size":54,"bold":true,"color":"#311B92","x":"50%","y":"19%","dx":-3,"dy":3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9000,"alpha":0,"y":"-20%"},{"t":9001,"alpha":1},{"t":10200,"y":"19%","ease":"bounce"},{"t":10850,"rotate":3,"ease":"inOut"},{"t":11500,"rotate":-3,"ease":"inOut"},{"t":12150,"rotate":3,"ease":"inOut"},{"t":12800,"rotate":-3,"ease":"inOut"},{"t":13450,"rotate":3,"ease":"inOut"},{"t":14100,"rotate":-3,"ease":"inOut"},{"t":14750,"rotate":3,"ease":"inOut"},{"t":15400,"rotate":-3,"ease":"inOut"},{"t":16050,"rotate":3,"ease":"inOut"},{"t":16700,"rotate":-3,"ease":"inOut"},{"t":17350,"rotate":3,"ease":"inOut"},{"t":18000,"rotate":-3,"ease":"inOut"},{"t":18650,"rotate":3,"ease":"inOut"},{"t":19300,"rotate":-3,"ease":"inOut"},{"t":19950,"rotate":3,"ease":"inOut"},{"t":20600,"rotate":-3,"ease":"inOut"},{"t":21250,"rotate":3,"ease":"inOut"},{"t":21900,"rotate":-3,"ease":"inOut"},{"t":22550,"rotate":3,"ease":"inOut"},{"t":22300,"y":"19%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"HAPPY","size":54,"bold":true,"color":"#311B92","x":"50%","y":"19%","dx":3,"dy":3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9000,"alpha":0,"y":"-20%"},{"t":9001,"alpha":1},{"t":10200,"y":"19%","ease":"bounce"},{"t":10850,"rotate":3,"ease":"inOut"},{"t":11500,"rotate":-3,"ease":"inOut"},{"t":12150,"rotate":3,"ease":"inOut"},{"t":12800,"rotate":-3,"ease":"inOut"},{"t":13450,"rotate":3,"ease":"inOut"},{"t":14100,"rotate":-3,"ease":"inOut"},{"t":14750,"rotate":3,"ease":"inOut"},{"t":15400,"rotate":-3,"ease":"inOut"},{"t":16050,"rotate":3,"ease":"inOut"},{"t":16700,"rotate":-3,"ease":"inOut"},{"t":17350,"rotate":3,"ease":"inOut"},{"t":18000,"rotate":-3,"ease":"inOut"},{"t":18650,"rotate":3,"ease":"inOut"},{"t":19300,"rotate":-3,"ease":"inOut"},{"t":19950,"rotate":3,"ease":"inOut"},{"t":20600,"rotate":-3,"ease":"inOut"},{"t":21250,"rotate":3,"ease":"inOut"},{"t":21900,"rotate":-3,"ease":"inOut"},{"t":22550,"rotate":3,"ease":"inOut"},{"t":22300,"y":"19%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"HAPPY","size":54,"bold":true,"color":"#FFFFFF","x":"50%","y":"19%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9000,"alpha":0,"y":"-20%"},{"t":9001,"alpha":1},{"t":10200,"y":"19%","ease":"bounce"},{"t":10850,"rotate":3,"ease":"inOut"},{"t":11500,"rotate":-3,"ease":"inOut"},{"t":12150,"rotate":3,"ease":"inOut"},{"t":12800,"rotate":-3,"ease":"inOut"},{"t":13450,"rotate":3,"ease":"inOut"},{"t":14100,"rotate":-3,"ease":"inOut"},{"t":14750,"rotate":3,"ease":"inOut"},{"t":15400,"rotate":-3,"ease":"inOut"},{"t":16050,"rotate":3,"ease":"inOut"},{"t":16700,"rotate":-3,"ease":"inOut"},{"t":17350,"rotate":3,"ease":"inOut"},{"t":18000,"rotate":-3,"ease":"inOut"},{"t":18650,"rotate":3,"ease":"inOut"},{"t":19300,"rotate":-3,"ease":"inOut"},{"t":19950,"rotate":3,"ease":"inOut"},{"t":20600,"rotate":-3,"ease":"inOut"},{"t":21250,"rotate":3,"ease":"inOut"},{"t":21900,"rotate":-3,"ease":"inOut"},{"t":22550,"rotate":3,"ease":"inOut"},{"t":22300,"y":"19%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"NEW YEAR","size":62,"bold":true,"color":"#311B92","x":"50%","y":"29%","dx":-3,"dy":-3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9250,"alpha":0,"y":"-20%"},{"t":9251,"alpha":1},{"t":10450,"y":"29%","ease":"bounce"},{"t":11100,"rotate":3,"ease":"inOut"},{"t":11750,"rotate":-3,"ease":"inOut"},{"t":12400,"rotate":3,"ease":"inOut"},{"t":13050,"rotate":-3,"ease":"inOut"},{"t":13700,"rotate":3,"ease":"inOut"},{"t":14350,"rotate":-3,"ease":"inOut"},{"t":15000,"rotate":3,"ease":"inOut"},{"t":15650,"rotate":-3,"ease":"inOut"},{"t":16300,"rotate":3,"ease":"inOut"},{"t":16950,"rotate":-3,"ease":"inOut"},{"t":17600,"rotate":3,"ease":"inOut"},{"t":18250,"rotate":-3,"ease":"inOut"},{"t":18900,"rotate":3,"ease":"inOut"},{"t":19550,"rotate":-3,"ease":"inOut"},{"t":20200,"rotate":3,"ease":"inOut"},{"t":20850,"rotate":-3,"ease":"inOut"},{"t":21500,"rotate":3,"ease":"inOut"},{"t":22150,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"29%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"NEW YEAR","size":62,"bold":true,"color":"#311B92","x":"50%","y":"29%","dx":3,"dy":-3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9250,"alpha":0,"y":"-20%"},{"t":9251,"alpha":1},{"t":10450,"y":"29%","ease":"bounce"},{"t":11100,"rotate":3,"ease":"inOut"},{"t":11750,"rotate":-3,"ease":"inOut"},{"t":12400,"rotate":3,"ease":"inOut"},{"t":13050,"rotate":-3,"ease":"inOut"},{"t":13700,"rotate":3,"ease":"inOut"},{"t":14350,"rotate":-3,"ease":"inOut"},{"t":15000,"rotate":3,"ease":"inOut"},{"t":15650,"rotate":-3,"ease":"inOut"},{"t":16300,"rotate":3,"ease":"inOut"},{"t":16950,"rotate":-3,"ease":"inOut"},{"t":17600,"rotate":3,"ease":"inOut"},{"t":18250,"rotate":-3,"ease":"inOut"},{"t":18900,"rotate":3,"ease":"inOut"},{"t":19550,"rotate":-3,"ease":"inOut"},{"t":20200,"rotate":3,"ease":"inOut"},{"t":20850,"rotate":-3,"ease":"inOut"},{"t":21500,"rotate":3,"ease":"inOut"},{"t":22150,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"29%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"NEW YEAR","size":62,"bold":true,"color":"#311B92","x":"50%","y":"29%","dx":-3,"dy":3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9250,"alpha":0,"y":"-20%"},{"t":9251,"alpha":1},{"t":10450,"y":"29%","ease":"bounce"},{"t":11100,"rotate":3,"ease":"inOut"},{"t":11750,"rotate":-3,"ease":"inOut"},{"t":12400,"rotate":3,"ease":"inOut"},{"t":13050,"rotate":-3,"ease":"inOut"},{"t":13700,"rotate":3,"ease":"inOut"},{"t":14350,"rotate":-3,"ease":"inOut"},{"t":15000,"rotate":3,"ease":"inOut"},{"t":15650,"rotate":-3,"ease":"inOut"},{"t":16300,"rotate":3,"ease":"inOut"},{"t":16950,"rotate":-3,"ease":"inOut"},{"t":17600,"rotate":3,"ease":"inOut"},{"t":18250,"rotate":-3,"ease":"inOut"},{"t":18900,"rotate":3,"ease":"inOut"},{"t":19550,"rotate":-3,"ease":"inOut"},{"t":20200,"rotate":3,"ease":"inOut"},{"t":20850,"rotate":-3,"ease":"inOut"},{"t":21500,"rotate":3,"ease":"inOut"},{"t":22150,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"29%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"NEW YEAR","size":62,"bold":true,"color":"#311B92","x":"50%","y":"29%","dx":3,"dy":3,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9250,"alpha":0,"y":"-20%"},{"t":9251,"alpha":1},{"t":10450,"y":"29%","ease":"bounce"},{"t":11100,"rotate":3,"ease":"inOut"},{"t":11750,"rotate":-3,"ease":"inOut"},{"t":12400,"rotate":3,"ease":"inOut"},{"t":13050,"rotate":-3,"ease":"inOut"},{"t":13700,"rotate":3,"ease":"inOut"},{"t":14350,"rotate":-3,"ease":"inOut"},{"t":15000,"rotate":3,"ease":"inOut"},{"t":15650,"rotate":-3,"ease":"inOut"},{"t":16300,"rotate":3,"ease":"inOut"},{"t":16950,"rotate":-3,"ease":"inOut"},{"t":17600,"rotate":3,"ease":"inOut"},{"t":18250,"rotate":-3,"ease":"inOut"},{"t":18900,"rotate":3,"ease":"inOut"},{"t":19550,"rotate":-3,"ease":"inOut"},{"t":20200,"rotate":3,"ease":"inOut"},{"t":20850,"rotate":-3,"ease":"inOut"},{"t":21500,"rotate":3,"ease":"inOut"},{"t":22150,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"29%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"NEW YEAR","size":62,"bold":true,"color":"#FF80AB","x":"50%","y":"29%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9250,"alpha":0,"y":"-20%"},{"t":9251,"alpha":1},{"t":10450,"y":"29%","ease":"bounce"},{"t":11100,"rotate":3,"ease":"inOut"},{"t":11750,"rotate":-3,"ease":"inOut"},{"t":12400,"rotate":3,"ease":"inOut"},{"t":13050,"rotate":-3,"ease":"inOut"},{"t":13700,"rotate":3,"ease":"inOut"},{"t":14350,"rotate":-3,"ease":"inOut"},{"t":15000,"rotate":3,"ease":"inOut"},{"t":15650,"rotate":-3,"ease":"inOut"},{"t":16300,"rotate":3,"ease":"inOut"},{"t":16950,"rotate":-3,"ease":"inOut"},{"t":17600,"rotate":3,"ease":"inOut"},{"t":18250,"rotate":-3,"ease":"inOut"},{"t":18900,"rotate":3,"ease":"inOut"},{"t":19550,"rotate":-3,"ease":"inOut"},{"t":20200,"rotate":3,"ease":"inOut"},{"t":20850,"rotate":-3,"ease":"inOut"},{"t":21500,"rotate":3,"ease":"inOut"},{"t":22150,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"29%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"2027","size":104,"bold":true,"color":"#4E342E","x":"50%","y":"43%","dx":-4,"dy":-4,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9500,"alpha":0,"y":"-20%"},{"t":9501,"alpha":1},{"t":10700,"y":"43%","ease":"bounce"},{"t":11350,"rotate":3,"ease":"inOut"},{"t":12000,"rotate":-3,"ease":"inOut"},{"t":12650,"rotate":3,"ease":"inOut"},{"t":13300,"rotate":-3,"ease":"inOut"},{"t":13950,"rotate":3,"ease":"inOut"},{"t":14600,"rotate":-3,"ease":"inOut"},{"t":15250,"rotate":3,"ease":"inOut"},{"t":15900,"rotate":-3,"ease":"inOut"},{"t":16550,"rotate":3,"ease":"inOut"},{"t":17200,"rotate":-3,"ease":"inOut"},{"t":17850,"rotate":3,"ease":"inOut"},{"t":18500,"rotate":-3,"ease":"inOut"},{"t":19150,"rotate":3,"ease":"inOut"},{"t":19800,"rotate":-3,"ease":"inOut"},{"t":20450,"rotate":3,"ease":"inOut"},{"t":21100,"rotate":-3,"ease":"inOut"},{"t":21750,"rotate":3,"ease":"inOut"},{"t":22400,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"43%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"2027","size":104,"bold":true,"color":"#4E342E","x":"50%","y":"43%","dx":4,"dy":-4,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9500,"alpha":0,"y":"-20%"},{"t":9501,"alpha":1},{"t":10700,"y":"43%","ease":"bounce"},{"t":11350,"rotate":3,"ease":"inOut"},{"t":12000,"rotate":-3,"ease":"inOut"},{"t":12650,"rotate":3,"ease":"inOut"},{"t":13300,"rotate":-3,"ease":"inOut"},{"t":13950,"rotate":3,"ease":"inOut"},{"t":14600,"rotate":-3,"ease":"inOut"},{"t":15250,"rotate":3,"ease":"inOut"},{"t":15900,"rotate":-3,"ease":"inOut"},{"t":16550,"rotate":3,"ease":"inOut"},{"t":17200,"rotate":-3,"ease":"inOut"},{"t":17850,"rotate":3,"ease":"inOut"},{"t":18500,"rotate":-3,"ease":"inOut"},{"t":19150,"rotate":3,"ease":"inOut"},{"t":19800,"rotate":-3,"ease":"inOut"},{"t":20450,"rotate":3,"ease":"inOut"},{"t":21100,"rotate":-3,"ease":"inOut"},{"t":21750,"rotate":3,"ease":"inOut"},{"t":22400,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"43%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"2027","size":104,"bold":true,"color":"#4E342E","x":"50%","y":"43%","dx":-4,"dy":4,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9500,"alpha":0,"y":"-20%"},{"t":9501,"alpha":1},{"t":10700,"y":"43%","ease":"bounce"},{"t":11350,"rotate":3,"ease":"inOut"},{"t":12000,"rotate":-3,"ease":"inOut"},{"t":12650,"rotate":3,"ease":"inOut"},{"t":13300,"rotate":-3,"ease":"inOut"},{"t":13950,"rotate":3,"ease":"inOut"},{"t":14600,"rotate":-3,"ease":"inOut"},{"t":15250,"rotate":3,"ease":"inOut"},{"t":15900,"rotate":-3,"ease":"inOut"},{"t":16550,"rotate":3,"ease":"inOut"},{"t":17200,"rotate":-3,"ease":"inOut"},{"t":17850,"rotate":3,"ease":"inOut"},{"t":18500,"rotate":-3,"ease":"inOut"},{"t":19150,"rotate":3,"ease":"inOut"},{"t":19800,"rotate":-3,"ease":"inOut"},{"t":20450,"rotate":3,"ease":"inOut"},{"t":21100,"rotate":-3,"ease":"inOut"},{"t":21750,"rotate":3,"ease":"inOut"},{"t":22400,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"43%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"2027","size":104,"bold":true,"color":"#4E342E","x":"50%","y":"43%","dx":4,"dy":4,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9500,"alpha":0,"y":"-20%"},{"t":9501,"alpha":1},{"t":10700,"y":"43%","ease":"bounce"},{"t":11350,"rotate":3,"ease":"inOut"},{"t":12000,"rotate":-3,"ease":"inOut"},{"t":12650,"rotate":3,"ease":"inOut"},{"t":13300,"rotate":-3,"ease":"inOut"},{"t":13950,"rotate":3,"ease":"inOut"},{"t":14600,"rotate":-3,"ease":"inOut"},{"t":15250,"rotate":3,"ease":"inOut"},{"t":15900,"rotate":-3,"ease":"inOut"},{"t":16550,"rotate":3,"ease":"inOut"},{"t":17200,"rotate":-3,"ease":"inOut"},{"t":17850,"rotate":3,"ease":"inOut"},{"t":18500,"rotate":-3,"ease":"inOut"},{"t":19150,"rotate":3,"ease":"inOut"},{"t":19800,"rotate":-3,"ease":"inOut"},{"t":20450,"rotate":3,"ease":"inOut"},{"t":21100,"rotate":-3,"ease":"inOut"},{"t":21750,"rotate":3,"ease":"inOut"},{"t":22400,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"43%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"text":{"value":"2027","size":104,"bold":true,"color":"#FFC107","x":"50%","y":"43%","dx":0,"dy":0,"keys":[{"t":0,"alpha":0,"y":"-20%"},{"t":9500,"alpha":0,"y":"-20%"},{"t":9501,"alpha":1},{"t":10700,"y":"43%","ease":"bounce"},{"t":11350,"rotate":3,"ease":"inOut"},{"t":12000,"rotate":-3,"ease":"inOut"},{"t":12650,"rotate":3,"ease":"inOut"},{"t":13300,"rotate":-3,"ease":"inOut"},{"t":13950,"rotate":3,"ease":"inOut"},{"t":14600,"rotate":-3,"ease":"inOut"},{"t":15250,"rotate":3,"ease":"inOut"},{"t":15900,"rotate":-3,"ease":"inOut"},{"t":16550,"rotate":3,"ease":"inOut"},{"t":17200,"rotate":-3,"ease":"inOut"},{"t":17850,"rotate":3,"ease":"inOut"},{"t":18500,"rotate":-3,"ease":"inOut"},{"t":19150,"rotate":3,"ease":"inOut"},{"t":19800,"rotate":-3,"ease":"inOut"},{"t":20450,"rotate":3,"ease":"inOut"},{"t":21100,"rotate":-3,"ease":"inOut"},{"t":21750,"rotate":3,"ease":"inOut"},{"t":22400,"rotate":-3,"ease":"inOut"},{"t":22300,"y":"43%","rotate":0,"alpha":1},{"t":23800,"alpha":0,"y":"-15%","ease":"in"}]}},{"sprite":{"emoji":"👴","size":74,"x":"50%","y":"79%","dx":0,"keys":[{"t":0,"alpha":0,"x":"40%","y":"79%"},{"t":8000,"alpha":0,"x":"40%","y":"79%"},{"t":8001,"alpha":1},{"t":9000,"x":"40.0%","y":"79.0%","rotate":-5,"alpha":1},{"t":9300,"x":"36.8%","y":"77.0%","rotate":5,"alpha":1},{"t":9600,"x":"33.6%","y":"79.0%","rotate":-5,"alpha":1},{"t":9900,"x":"30.4%","y":"77.0%","rotate":5,"alpha":1},{"t":10200,"x":"27.2%","y":"79.0%","rotate":-5,"alpha":1},{"t":10500,"x":"24.0%","y":"77.0%","rotate":5,"alpha":1},{"t":10800,"x":"20.8%","y":"79.0%","rotate":-5,"alpha":1},{"t":11100,"x":"17.6%","y":"77.0%","rotate":5,"alpha":1},{"t":11400,"x":"14.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":11700,"x":"11.1%","y":"77.0%","rotate":5,"alpha":1},{"t":12000,"x":"7.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":12300,"x":"4.7%","y":"77.0%","rotate":5,"alpha":1},{"t":12600,"x":"1.5%","y":"79.0%","rotate":-5,"alpha":1},{"t":12900,"x":"-1.7%","y":"77.0%","rotate":5,"alpha":1},{"t":13200,"x":"-4.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":13500,"x":"-8.1%","y":"77.0%","rotate":5,"alpha":1},{"t":13800,"x":"-11.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":14100,"x":"-14.5%","y":"77.0%","rotate":5,"alpha":1},{"t":14400,"x":"-17.7%","y":"79.0%","rotate":-5,"alpha":1},{"t":14700,"x":"-20.9%","y":"77.0%","rotate":5,"alpha":1},{"t":14801,"alpha":0}]}},{"sprite":{"shape":"rect","color":"#6D4C41","w":58,"h":24,"radius":7,"x":"50%","y":"79%","dx":0,"dy":-56,"keys":[{"t":0,"alpha":0,"x":"40%","y":"79%"},{"t":8000,"alpha":0,"x":"40%","y":"79%"},{"t":8001,"alpha":1},{"t":9000,"x":"40.0%","y":"79.0%","rotate":-5,"alpha":1},{"t":9300,"x":"36.8%","y":"77.0%","rotate":5,"alpha":1},{"t":9600,"x":"33.6%","y":"79.0%","rotate":-5,"alpha":1},{"t":9900,"x":"30.4%","y":"77.0%","rotate":5,"alpha":1},{"t":10200,"x":"27.2%","y":"79.0%","rotate":-5,"alpha":1},{"t":10500,"x":"24.0%","y":"77.0%","rotate":5,"alpha":1},{"t":10800,"x":"20.8%","y":"79.0%","rotate":-5,"alpha":1},{"t":11100,"x":"17.6%","y":"77.0%","rotate":5,"alpha":1},{"t":11400,"x":"14.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":11700,"x":"11.1%","y":"77.0%","rotate":5,"alpha":1},{"t":12000,"x":"7.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":12300,"x":"4.7%","y":"77.0%","rotate":5,"alpha":1},{"t":12600,"x":"1.5%","y":"79.0%","rotate":-5,"alpha":1},{"t":12900,"x":"-1.7%","y":"77.0%","rotate":5,"alpha":1},{"t":13200,"x":"-4.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":13500,"x":"-8.1%","y":"77.0%","rotate":5,"alpha":1},{"t":13800,"x":"-11.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":14100,"x":"-14.5%","y":"77.0%","rotate":5,"alpha":1},{"t":14400,"x":"-17.7%","y":"79.0%","rotate":-5,"alpha":1},{"t":14700,"x":"-20.9%","y":"77.0%","rotate":5,"alpha":1},{"t":14801,"alpha":0}]}},{"text":{"value":"2026","size":15,"bold":true,"color":"#FFFFFF","x":"50%","y":"79%","dx":0,"dy":-56,"keys":[{"t":0,"alpha":0,"x":"40%","y":"79%"},{"t":8000,"alpha":0,"x":"40%","y":"79%"},{"t":8001,"alpha":1},{"t":9000,"x":"40.0%","y":"79.0%","rotate":-5,"alpha":1},{"t":9300,"x":"36.8%","y":"77.0%","rotate":5,"alpha":1},{"t":9600,"x":"33.6%","y":"79.0%","rotate":-5,"alpha":1},{"t":9900,"x":"30.4%","y":"77.0%","rotate":5,"alpha":1},{"t":10200,"x":"27.2%","y":"79.0%","rotate":-5,"alpha":1},{"t":10500,"x":"24.0%","y":"77.0%","rotate":5,"alpha":1},{"t":10800,"x":"20.8%","y":"79.0%","rotate":-5,"alpha":1},{"t":11100,"x":"17.6%","y":"77.0%","rotate":5,"alpha":1},{"t":11400,"x":"14.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":11700,"x":"11.1%","y":"77.0%","rotate":5,"alpha":1},{"t":12000,"x":"7.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":12300,"x":"4.7%","y":"77.0%","rotate":5,"alpha":1},{"t":12600,"x":"1.5%","y":"79.0%","rotate":-5,"alpha":1},{"t":12900,"x":"-1.7%","y":"77.0%","rotate":5,"alpha":1},{"t":13200,"x":"-4.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":13500,"x":"-8.1%","y":"77.0%","rotate":5,"alpha":1},{"t":13800,"x":"-11.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":14100,"x":"-14.5%","y":"77.0%","rotate":5,"alpha":1},{"t":14400,"x":"-17.7%","y":"79.0%","rotate":-5,"alpha":1},{"t":14700,"x":"-20.9%","y":"77.0%","rotate":5,"alpha":1},{"t":14801,"alpha":0}]}},{"sprite":{"emoji":"👋","size":30,"x":"50%","y":"79%","dx":42,"dy":-14,"keys":[{"t":0,"alpha":0,"x":"40%","y":"79%"},{"t":8000,"alpha":0,"x":"40%","y":"79%"},{"t":8001,"alpha":1},{"t":9000,"x":"40.0%","y":"79.0%","rotate":-5,"alpha":1},{"t":9300,"x":"36.8%","y":"77.0%","rotate":5,"alpha":1},{"t":9600,"x":"33.6%","y":"79.0%","rotate":-5,"alpha":1},{"t":9900,"x":"30.4%","y":"77.0%","rotate":5,"alpha":1},{"t":10200,"x":"27.2%","y":"79.0%","rotate":-5,"alpha":1},{"t":10500,"x":"24.0%","y":"77.0%","rotate":5,"alpha":1},{"t":10800,"x":"20.8%","y":"79.0%","rotate":-5,"alpha":1},{"t":11100,"x":"17.6%","y":"77.0%","rotate":5,"alpha":1},{"t":11400,"x":"14.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":11700,"x":"11.1%","y":"77.0%","rotate":5,"alpha":1},{"t":12000,"x":"7.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":12300,"x":"4.7%","y":"77.0%","rotate":5,"alpha":1},{"t":12600,"x":"1.5%","y":"79.0%","rotate":-5,"alpha":1},{"t":12900,"x":"-1.7%","y":"77.0%","rotate":5,"alpha":1},{"t":13200,"x":"-4.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":13500,"x":"-8.1%","y":"77.0%","rotate":5,"alpha":1},{"t":13800,"x":"-11.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":14100,"x":"-14.5%","y":"77.0%","rotate":5,"alpha":1},{"t":14400,"x":"-17.7%","y":"79.0%","rotate":-5,"alpha":1},{"t":14700,"x":"-20.9%","y":"77.0%","rotate":5,"alpha":1},{"t":14801,"alpha":0}]}},{"sprite":{"emoji":"🧳","size":36,"x":"50%","y":"79%","dx":-34,"dy":18,"keys":[{"t":0,"alpha":0,"x":"40%","y":"79%"},{"t":8000,"alpha":0,"x":"40%","y":"79%"},{"t":8001,"alpha":1},{"t":9000,"x":"40.0%","y":"79.0%","rotate":-5,"alpha":1},{"t":9300,"x":"36.8%","y":"77.0%","rotate":5,"alpha":1},{"t":9600,"x":"33.6%","y":"79.0%","rotate":-5,"alpha":1},{"t":9900,"x":"30.4%","y":"77.0%","rotate":5,"alpha":1},{"t":10200,"x":"27.2%","y":"79.0%","rotate":-5,"alpha":1},{"t":10500,"x":"24.0%","y":"77.0%","rotate":5,"alpha":1},{"t":10800,"x":"20.8%","y":"79.0%","rotate":-5,"alpha":1},{"t":11100,"x":"17.6%","y":"77.0%","rotate":5,"alpha":1},{"t":11400,"x":"14.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":11700,"x":"11.1%","y":"77.0%","rotate":5,"alpha":1},{"t":12000,"x":"7.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":12300,"x":"4.7%","y":"77.0%","rotate":5,"alpha":1},{"t":12600,"x":"1.5%","y":"79.0%","rotate":-5,"alpha":1},{"t":12900,"x":"-1.7%","y":"77.0%","rotate":5,"alpha":1},{"t":13200,"x":"-4.9%","y":"79.0%","rotate":-5,"alpha":1},{"t":13500,"x":"-8.1%","y":"77.0%","rotate":5,"alpha":1},{"t":13800,"x":"-11.3%","y":"79.0%","rotate":-5,"alpha":1},{"t":14100,"x":"-14.5%","y":"77.0%","rotate":5,"alpha":1},{"t":14400,"x":"-17.7%","y":"79.0%","rotate":-5,"alpha":1},{"t":14700,"x":"-20.9%","y":"77.0%","rotate":5,"alpha":1},{"t":14801,"alpha":0}]}},{"sprite":{"emoji":"👶","size":74,"x":"50%","y":"79%","dx":0,"keys":[{"t":0,"alpha":0,"x":"125%","y":"80%"},{"t":12500,"alpha":0,"x":"125%","y":"80%"},{"t":12501,"alpha":1,"rotate":0},{"t":14200,"x":"64%","y":"80%","rotate":-720,"ease":"out"},{"t":14500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":14850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":15550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16250,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":16600,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16950,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":17300,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":17650,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18000,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":18350,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18700,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19050,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":19400,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19750,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20100,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":20450,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20800,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21150,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":21500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":22550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":23800,"alpha":0}]}},{"sprite":{"shape":"rect","color":"#2E7D32","w":58,"h":24,"radius":7,"x":"50%","y":"79%","dx":0,"dy":-56,"keys":[{"t":0,"alpha":0,"x":"125%","y":"80%"},{"t":12500,"alpha":0,"x":"125%","y":"80%"},{"t":12501,"alpha":1,"rotate":0},{"t":14200,"x":"64%","y":"80%","rotate":-720,"ease":"out"},{"t":14500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":14850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":15550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16250,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":16600,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16950,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":17300,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":17650,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18000,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":18350,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18700,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19050,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":19400,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19750,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20100,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":20450,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20800,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21150,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":21500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":22550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":23800,"alpha":0}]}},{"text":{"value":"2027","size":15,"bold":true,"color":"#FFFFFF","x":"50%","y":"79%","dx":0,"dy":-56,"keys":[{"t":0,"alpha":0,"x":"125%","y":"80%"},{"t":12500,"alpha":0,"x":"125%","y":"80%"},{"t":12501,"alpha":1,"rotate":0},{"t":14200,"x":"64%","y":"80%","rotate":-720,"ease":"out"},{"t":14500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":14850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":15550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16250,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":16600,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16950,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":17300,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":17650,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18000,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":18350,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18700,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19050,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":19400,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19750,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20100,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":20450,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20800,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21150,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":21500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":22550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":23800,"alpha":0}]}},{"sprite":{"emoji":"👋","size":30,"x":"50%","y":"79%","dx":42,"dy":-14,"keys":[{"t":0,"alpha":0,"x":"125%","y":"80%"},{"t":12500,"alpha":0,"x":"125%","y":"80%"},{"t":12501,"alpha":1,"rotate":0},{"t":14200,"x":"64%","y":"80%","rotate":-720,"ease":"out"},{"t":14500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":14850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":15550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16250,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":16600,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16950,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":17300,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":17650,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18000,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":18350,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18700,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19050,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":19400,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19750,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20100,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":20450,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20800,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21150,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":21500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":22550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":23800,"alpha":0}]}},{"sprite":{"emoji":"🎈","size":40,"x":"50%","y":"79%","dx":-28,"dy":-70,"keys":[{"t":0,"alpha":0,"x":"125%","y":"80%"},{"t":12500,"alpha":0,"x":"125%","y":"80%"},{"t":12501,"alpha":1,"rotate":0},{"t":14200,"x":"64%","y":"80%","rotate":-720,"ease":"out"},{"t":14500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":14850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":15550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":15900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16250,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":16600,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":16950,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":17300,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":17650,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18000,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":18350,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":18700,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19050,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":19400,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":19750,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20100,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":20450,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":20800,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21150,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":21500,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":21850,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22200,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":22550,"x":"64%","y":"77.5%","rotate":4,"ease":"inOut"},{"t":22900,"x":"64%","y":"80%","rotate":-4,"ease":"inOut"},{"t":23800,"alpha":0}]}},{"sprite":{"emoji":"🍾","size":58,"x":"18%","y":"79%","rotate":-35,"keys":[{"t":0,"alpha":0},{"t":14400,"alpha":0,"y":"96%"},{"t":14401,"alpha":1},{"t":14800,"y":"79%","rotate":-35,"ease":"back"},{"t":16500,"alpha":1},{"t":17200,"alpha":0}]}},{"emitter":{"emoji":["🎊","✨"],"motion":"burst","count":18,"start":15100,"x":"21%","y":"70%","size":[16,28],"speed":[100,300],"gravity":320,"life":[900,1700]}},{"emitter":{"shape":"circle","colors":["#FFFFFF","#FFF59D","#E1F5FE"],"motion":"fountain","x":"21%","y":"70%","spread":[-10,35],"start":15100,"end":17300,"rate":40,"max":70,"size":[4,9],"speed":[80,150],"gravity":420,"life":[900,1500]}},{"sprite":{"emoji":"🥂","size":64,"x":"46%","y":"60%","keys":[{"t":0,"alpha":0,"scale":0},{"t":16000,"alpha":0,"scale":0},{"t":16001,"alpha":1},{"t":16500,"scale":1.3,"rotate":-12,"ease":"back"},{"t":16900,"scale":1.0,"rotate":10,"ease":"inOut"},{"t":17300,"scale":1.2,"rotate":-6,"ease":"inOut"},{"t":20500,"scale":1.2,"alpha":1},{"t":21800,"scale":0,"alpha":0,"ease":"in"}]}},{"emitter":{"emoji":["✨","⭐"],"motion":"burst","count":14,"start":16900,"every":1400,"end":19500,"x":"46%","y":"58%","size":[14,26],"speed":[60,170],"gravity":80,"life":[700,1300]}},{"emitter":{"emoji":["🎈"],"motion":"rise","rate":2.5,"max":12,"start":12000,"end":17000,"size":[34,52],"speed":[50,110],"drift":[-25,25],"sway":14,"life":[6000,9000]}},{"emitter":{"shape":"rect","colors":["#FF5252","#FFD740","#69F0AE","#40C4FF","#E040FB","#FFFFFF"],"motion":"fall","rate":22,"max":90,"start":10000,"end":19000,"size":[6,12],"speed":[60,150],"drift":[-20,20],"spin":[-300,300],"sway":20,"life":[5000,7000]}}]}}};
+const Backend = (() => {
+  const CFG = {apiKey: "AIzaSyDJamcBeYX1KLkjdcsNLH8J3n5TQZ7K-g4", project: "daily-sale-calc"};
+  const SKEY = "shopadmin_session";
+  const S = {idToken: "", refresh: "", expires: 0, uid: "", email: "", role: null, remember: false};
+  const BASE = "https://firestore.googleapis.com/v1/projects/" + CFG.project + "/databases/(default)/documents";
+  let restored = null;
+
+  function friendlyAuthError(code) {
+    code = String(code || "");
+    if (code.includes("EMAIL_NOT_FOUND")) return "ဒီ email နဲ့ account မရှိပါ";
+    if (code.includes("INVALID_PASSWORD")) return "Password မှားနေပါတယ်";
+    if (code.includes("INVALID_LOGIN_CREDENTIALS")) return "Email သို့မဟုတ် Password မှားနေပါတယ်";
+    if (code.includes("USER_DISABLED")) return "ဒီ account ကို ပိတ်ထားပါတယ်";
+    if (code.includes("INVALID_EMAIL")) return "Email ပုံစံ မမှန်ပါ";
+    if (code.includes("TOO_MANY_ATTEMPTS")) return "ကြိုးစားမှု များလွန်းပါတယ် — ခဏနေမှ ပြန်စမ်းပါ";
+    if (code.includes("API_KEY") || code.includes("referer") || code.includes("blocked")) return "API key ကို ဒီ website မှာ သုံးခွင့်မရှိပါ — " + code;
+    return code;
+  }
+
+  function saveSession() {
+    try {
+      if (S.remember && S.refresh) localStorage.setItem(SKEY, JSON.stringify({refresh: S.refresh, email: S.email}));
+    } catch (e) {}
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SKEY); } catch (e) {}
+  }
+  function signOut() {
+    S.idToken = ""; S.refresh = ""; S.uid = ""; S.email = ""; S.role = null; S.expires = 0;
+  }
+
+  async function authPost(endpoint, body, asForm) {
+    let res;
+    try {
+      res = await fetch(endpoint + "?key=" + encodeURIComponent(CFG.apiKey), asForm
+        ? {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams(body).toString()}
+        : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    } catch (e) { throw new Error("network error"); }
+    let out;
+    try { out = await res.json(); } catch (e) { throw new Error("unexpected auth response"); }
+    return out;
+  }
+
+  async function signIn(email, password) {
+    const out = await authPost("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
+      {email, password, returnSecureToken: true});
+    if (out.error) throw new Error(friendlyAuthError(out.error.message));
+    if (!out.idToken) throw new Error("login failed");
+    const secs = parseInt(out.expiresIn, 10) || 3600;
+    S.idToken = out.idToken; S.refresh = out.refreshToken; S.uid = out.localId; S.email = out.email || email;
+    S.expires = Date.now() + (secs - 60) * 1000;
+    S.role = null;
+  }
+
+  async function sendReset(email) {
+    const out = await authPost("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
+      {requestType: "PASSWORD_RESET", email});
+    if (out.error) throw new Error(friendlyAuthError(out.error.message));
+  }
+
+  async function token() {
+    if (!S.refresh) throw new Error("not signed in");
+    if (S.idToken && Date.now() < S.expires) return S.idToken;
+    let out;
+    try {
+      out = await authPost("https://securetoken.googleapis.com/v1/token",
+        {grant_type: "refresh_token", refresh_token: S.refresh}, true);
+    } catch (e) { throw new Error("token refresh failed: " + e.message); }
+    if (!out.id_token) {
+      signOut(); clearSession();
+      throw new Error("session expired — ပြန် login လုပ်ပါ");
+    }
+    S.idToken = out.id_token;
+    if (out.refresh_token) S.refresh = out.refresh_token;
+    if (out.user_id) S.uid = out.user_id;
+    S.expires = Date.now() + ((parseInt(out.expires_in, 10) || 3600) - 60) * 1000;
+    saveSession();
+    return S.idToken;
+  }
+
+  function decodeValue(v) {
+    if (v == null) return null;
+    if ("nullValue" in v) return null;
+    if ("booleanValue" in v) return v.booleanValue;
+    if ("integerValue" in v) { const n = Number(v.integerValue); return isNaN(n) ? 0 : n; }
+    if ("doubleValue" in v) return v.doubleValue;
+    if ("timestampValue" in v) return v.timestampValue;
+    if ("stringValue" in v) return v.stringValue;
+    if ("mapValue" in v) return decodeFields((v.mapValue || {}).fields || {});
+    if ("arrayValue" in v) return ((v.arrayValue || {}).values || []).map(decodeValue);
+    return null;
+  }
+  function decodeFields(f) {
+    const out = {};
+    for (const k of Object.keys(f || {})) out[k] = decodeValue(f[k]);
+    return out;
+  }
+  function encodeValue(x) {
+    if (x === null || x === undefined) return {nullValue: null};
+    if (typeof x === "boolean") return {booleanValue: x};
+    if (typeof x === "number") return Number.isInteger(x) ? {integerValue: String(x)} : {doubleValue: x};
+    if (typeof x === "string") return {stringValue: x};
+    if (Array.isArray(x)) return {arrayValue: {values: x.map(encodeValue)}};
+    if (typeof x === "object") return {mapValue: {fields: encodeFields(x)}};
+    return {stringValue: String(x)};
+  }
+  function encodeFields(m) {
+    const out = {};
+    for (const k of Object.keys(m)) out[k] = encodeValue(m[k]);
+    return out;
+  }
+  function docName(path) {
+    return "projects/" + CFG.project + "/databases/(default)/documents/" + path.replace(/^\//, "");
+  }
+  function docID(name) {
+    const i = name.lastIndexOf("/");
+    return i >= 0 ? name.slice(i + 1) : name;
+  }
+
+  function fsError(status, data) {
+    const e = (data && data.error) || {};
+    if (e.status === "PERMISSION_DENIED" || status === 403)
+      return new Error("ခွင့်ပြုချက်မရပါ (PERMISSION_DENIED) — firestore.rules ကို Publish လုပ်ထားလား စစ်ပါ");
+    if (e.message) return new Error(e.message);
+    return new Error("Firestore error (HTTP " + status + ")");
+  }
+
+  async function fs(method, url, body) {
+    const tok = await token();
+    let res;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: Object.assign({"Authorization": "Bearer " + tok}, body ? {"Content-Type": "application/json"} : {}),
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) { throw new Error("network error"); }
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (res.status >= 400) { const err = fsError(res.status, data); err.status = res.status; throw err; }
+    return data;
+  }
+
+  async function getDoc(path) {
+    try {
+      const d = await fs("GET", BASE + "/" + path);
+      return decodeFields(d.fields || {});
+    } catch (e) {
+      if (e.status === 404) return null;
+      throw e;
+    }
+  }
+  async function listCollection(coll) {
+    const out = [];
+    let pt = "";
+    for (;;) {
+      const d = await fs("GET", BASE + "/" + coll + "?pageSize=300" + (pt ? "&pageToken=" + encodeURIComponent(pt) : ""));
+      for (const doc of (d.documents || [])) {
+        const f = decodeFields(doc.fields || {});
+        f.__id = docID(doc.name);
+        out.push(f);
+      }
+      if (!d.nextPageToken) break;
+      pt = d.nextPageToken;
+    }
+    return out;
+  }
+  async function query(coll, field, op, value) {
+    const d = await fs("POST", BASE + ":runQuery", {structuredQuery: {
+      from: [{collectionId: coll}],
+      where: {fieldFilter: {field: {fieldPath: field}, op, value: {stringValue: value}}}
+    }});
+    const out = [];
+    for (const r of (d || [])) {
+      if (!r.document) continue;
+      const f = decodeFields(r.document.fields || {});
+      f.__id = docID(r.document.name);
+      out.push(f);
+    }
+    return out;
+  }
+  async function patchDoc(path, fields, mask) {
+    let url = BASE + "/" + path;
+    if (mask && mask.length) url += "?" + mask.map(m => "updateMask.fieldPaths=" + encodeURIComponent(m)).join("&");
+    await fs("PATCH", url, {fields: encodeFields(fields)});
+  }
+  async function commit(writes) {
+    if (!writes.length) return;
+    await fs("POST", BASE + ":commit", {writes});
+  }
+  async function deleteDoc(path) { await fs("DELETE", BASE + "/" + path); }
+  async function touchServerTime(path, field) {
+    await commit([{transform: {document: docName(path), fieldTransforms: [{fieldPath: field, setToServerValue: "REQUEST_TIME"}]}}]);
+  }
+
+  function s(v) { return v == null ? "" : (typeof v === "string" ? v : String(v)); }
+  function n(v) { const x = Number(v); return isNaN(x) ? 0 : x; }
+  function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
+  async function loadRole() {
+    if (S.role !== null) return S.role;
+    if (!S.uid) return "";
+    const doc = await getDoc("admins/" + S.uid);
+    S.role = doc && typeof doc.role === "string" ? doc.role.trim() : "";
+    return S.role;
+  }
+  async function requireSignedIn() { if (!S.refresh) throw new Error("not signed in"); }
+  async function requireSuper() {
+    await requireSignedIn();
+    if ((await loadRole()) !== "super") throw new Error("Super admin သာ လုပ်ခွင့်ရှိပါတယ်");
+  }
+
+  function shopLabel(d) {
+    const name = s(d.shopName), loc = s(d.shopLocation);
+    if (!name) return s(d.__id);
+    return loc ? name + " · " + loc : name;
+  }
+  function hideSalaryFlag(doc) {
+    if (doc && doc.counts && typeof doc.counts === "object") delete doc.counts.salaryEnabled;
+  }
+
+  function b64urlToString(k) {
+    let t = k.replace(/-/g, "+").replace(/_/g, "/");
+    while (t.length % 4) t += "=";
+    const bin = atob(t);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function decodeEntries(chunks) {
+    const out = {};
+    for (const chunk of chunks) {
+      const entries = chunk.entries;
+      if (!entries || typeof entries !== "object") continue;
+      for (const k of Object.keys(entries)) {
+        let key;
+        try { key = b64urlToString(k); } catch (e) { continue; }
+        const v = s(entries[k]);
+        const i = v.indexOf("|");
+        if (i < 0) continue;
+        const tsStr = v.slice(0, i);
+        if (!/^-?\d+$/.test(tsStr)) continue;
+        const ts = Number(tsStr);
+        const old = out[key];
+        if (old && old.TS >= ts) continue;
+        out[key] = {TS: ts, Val: v.slice(i + 1)};
+      }
+    }
+    for (const k of Object.keys(out)) {
+      if (out[k].Val === "" && !k.startsWith("join|")) delete out[k];
+    }
+    return out;
+  }
+  function val(entries, k) { return entries[k] ? entries[k].Val : ""; }
+
+  function buildAttendance(chunks) {
+    const entries = decodeEntries(chunks);
+    const names = [];
+    for (const k of Object.keys(entries)) if (k.startsWith("staff|")) names.push(k.slice(6));
+    names.sort(cmp);
+    let closeMin = 18 * 60;
+    const h = parseInt(val(entries, "set|close").trim(), 10);
+    if (!isNaN(h) && h > 0 && h < 24) closeMin = h * 60;
+    const staff = names.map(nm => ({name: nm, join: val(entries, "join|" + nm), paid: val(entries, "paid|" + nm) === "1"}));
+    const days = {};
+    for (const k of Object.keys(entries)) {
+      if (!k.startsWith("att|")) continue;
+      const parts = k.split("|");
+      if (parts.length < 4) continue;
+      const month = parts[1], day = parts[parts.length - 1];
+      const name = parts.slice(2, parts.length - 1).join("|");
+      if (!days[month]) days[month] = {};
+      if (!days[month][name]) days[month][name] = {};
+      days[month][name][day] = entries[k].Val;
+    }
+    return {staff, days, closeMin};
+  }
+  function buildSalary(chunks) {
+    const entries = decodeEntries(chunks);
+    const base = {}, pay = {};
+    for (const k of Object.keys(entries)) {
+      const e = entries[k];
+      const parts = k.split("|");
+      if (k.startsWith("sal|")) {
+        base[k.slice(4)] = parseFloat(e.Val) || 0;
+      } else if (k.startsWith("pay|") && parts.length >= 3) {
+        const month = parts[1], name = parts.slice(2).join("|");
+        const vals = [0, 0, 0];
+        e.Val.split(",").forEach((p, i) => { if (i < 3) vals[i] = parseFloat(p) || 0; });
+        if (!pay[month]) pay[month] = {};
+        pay[month][name] = vals;
+      }
+    }
+    return {enabled: val(entries, "cfg|salary") === "1", base, pay};
+  }
+  function inferMode(control) {
+    const c = control.counts || {};
+    const g = n(c.glasses) + n(c.contacts) + n(c.summary);
+    const w = n(c.watches) + n(c.services) + n(c.wsummary);
+    if (g > 0 && w === 0) return "glasses";
+    if (w > 0 && g === 0) return "watches";
+    return "both";
+  }
+
+  function newEventID() {
+    const abc = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const raw = crypto.getRandomValues(new Uint8Array(20));
+    let o = "";
+    for (let i = 0; i < 20; i++) o += abc[raw[i] % abc.length];
+    return o;
+  }
+
+  async function tryRestore() {
+    if (S.refresh) return;
+    if (!restored) {
+      restored = (async () => {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) {}
+        if (!saved || !saved.refresh) return;
+        S.refresh = saved.refresh; S.email = saved.email || ""; S.remember = true;
+        S.idToken = ""; S.expires = 0;
+        try {
+          await token();
+          const doc = await getDoc("admins/" + S.uid);
+          if (!doc) { signOut(); clearSession(); return; }
+          S.role = typeof doc.role === "string" ? doc.role.trim() : "";
+          saveSession();
+        } catch (e) {
+          if (String(e.message).includes("session expired")) { signOut(); clearSession(); }
+          else { signOut(); }
+        }
+      })();
+    }
+    await restored;
+  }
+
+  const H = {
+    async "/api/status"() {
+      await tryRestore();
+      let role = "";
+      if (S.refresh) role = await loadRole();
+      return {ok: true, signedIn: !!S.refresh, email: S.email, role, isSuper: role === "super", project: CFG.project};
+    },
+    async "/api/login"(q, b) {
+      const email = s(b.email).trim();
+      if (!email || !b.password) throw new Error("Email နဲ့ Password ဖြည့်ပါ");
+      await signIn(email, b.password);
+      S.remember = b.remember !== false;
+      const doc = await (async () => { try { return await getDoc("admins/" + S.uid); } catch (e) { signOut(); throw e; } })();
+      if (!doc) { const uid = S.uid; signOut(); throw new Error("ဒီအကောင့်က Admin မဟုတ်ပါ (admins/" + uid + " doc မရှိ)"); }
+      S.role = typeof doc.role === "string" ? doc.role.trim() : "";
+      if (S.remember) saveSession(); else clearSession();
+      return {ok: true, role: S.role, isSuper: S.role === "super", email: S.email};
+    },
+    async "/api/reset"(q, b) {
+      const email = s(b.email).trim();
+      if (!email || !email.includes("@")) throw new Error("Email ကို မှန်မှန်ကန်ကန် ဖြည့်ပါ");
+      await sendReset(email);
+      return {ok: true};
+    },
+    async "/api/logout"() { signOut(); clearSession(); restored = null; return {ok: true}; },
+    async "/api/shops"() {
+      await requireSignedIn();
+      const docs = await listCollection("shops");
+      docs.sort((a, b) => cmp(shopLabel(a), shopLabel(b)));
+      if ((await loadRole()) !== "super") docs.forEach(hideSalaryFlag);
+      return {ok: true, shops: docs};
+    },
+    async "/api/requests"() {
+      await requireSignedIn();
+      const docs = await query("accessRequests", "status", "EQUAL", "pending");
+      docs.sort((a, b) => cmp(s(a.requestedAt), s(b.requestedAt)));
+      return {ok: true, requests: docs};
+    },
+    async "/api/approve"(q, b) {
+      if (!b.shopId || !b.uid) throw new Error("Request data မပြည့်စုံပါ");
+      const all = await query("accessRequests", "shopId", "EQUAL", b.shopId);
+      const writes = [
+        {update: {name: docName("shops/" + b.shopId), fields: encodeFields({ownerUid: b.uid, ownerModel: b.model || ""})},
+         updateMask: {fieldPaths: ["ownerUid", "ownerModel"]}},
+        {transform: {document: docName("shops/" + b.shopId),
+          fieldTransforms: [{fieldPath: "ownerChangedAt", setToServerValue: "REQUEST_TIME"}]}}
+      ];
+      for (const req of all) {
+        const id = s(req.__id);
+        if (id === b.requestId) writes.push({"delete": docName("accessRequests/" + id)});
+        else if (s(req.status) === "pending") writes.push({
+          update: {name: docName("accessRequests/" + id), fields: encodeFields({status: "denied"})},
+          updateMask: {fieldPaths: ["status"]}});
+      }
+      await commit(writes);
+      return {ok: true};
+    },
+    async "/api/deny"(q, b) {
+      await patchDoc("accessRequests/" + b.requestId, {status: "denied"}, ["status"]);
+      return {ok: true};
+    },
+    async "/api/shop"(q) {
+      await requireSignedIn();
+      const shopID = q.get("id");
+      if (!shopID) throw new Error("shop id missing");
+      const control = await getDoc("shops/" + shopID);
+      if (!control) throw new Error("shop not found");
+      const chunks = await listCollection("shops/" + shopID + "/chunks");
+      const tables = {};
+      for (const chunk of chunks) {
+        const table = s(chunk.table);
+        const rows = chunk.rows;
+        if (!table || !rows || typeof rows !== "object") continue;
+        for (const k of Object.keys(rows)) {
+          const row = rows[k];
+          if (!row || typeof row !== "object") continue;
+          if (row._d === true) continue;
+          if (!("id" in row)) continue;
+          (tables[table] = tables[table] || []).push(row);
+        }
+      }
+      const mode = s(control.shopMode) || inferMode(control);
+      const isSuper = (await loadRole()) === "super";
+      if (!isSuper) hideSalaryFlag(control);
+      let attDocs = [];
+      try { attDocs = await listCollection("shops/" + shopID + "/attendance"); } catch (e) {}
+      const result = {ok: true, control, tables, mode, isSuper, shopLabel: shopLabel(control), attendance: buildAttendance(attDocs)};
+      if (isSuper) {
+        let sal = [];
+        try { sal = await listCollection("shops/" + shopID + "/salary"); } catch (e) {}
+        result.salary = buildSalary(sal);
+      }
+      return result;
+    },
+    async "/api/attendance"(q) {
+      await requireSignedIn();
+      const shopID = q.get("id");
+      if (!shopID) throw new Error("shop id missing");
+      const docs = await listCollection("shops/" + shopID + "/attendance");
+      const result = {ok: true, attendance: buildAttendance(docs)};
+      if ((await loadRole()) === "super") {
+        let sal = [];
+        try { sal = await listCollection("shops/" + shopID + "/salary"); } catch (e) {}
+        result.salary = buildSalary(sal);
+      }
+      return result;
+    },
+    async "/api/row"(q, b) {
+      if ((await loadRole()) !== "super") throw new Error("Super Admin သာ row ပြင်နိုင်ပါတယ်");
+      if (!b.shopId || !b.table || !b.fields || !Object.keys(b.fields).length) throw new Error("ပြောင်းလဲမှု မရှိပါ");
+      const rowId = Number(b.rowId);
+      const path = "shops/" + b.shopId + "/chunks/" + b.table + "_" + Math.floor(rowId / 100);
+      const doc = await getDoc(path);
+      if (!doc) throw new Error("chunk doc မတွေ့ပါ");
+      const rows = doc.rows && typeof doc.rows === "object" ? doc.rows : {};
+      const row = rows[String(rowId)];
+      if (!row) throw new Error("row မတွေ့ပါ");
+      Object.assign(row, b.fields);
+      rows[String(rowId)] = row;
+      await patchDoc(path, {rows}, ["rows"]);
+      try { await touchServerTime("shops/" + b.shopId, "adminRev"); } catch (e) {}
+      return {ok: true};
+    },
+    async "/api/events"() {
+      await requireSuper();
+      const docs = await listCollection("events");
+      docs.sort((a, b) => cmp(s(a.name).toLowerCase(), s(b.name).toLowerCase()));
+      return {ok: true, events: docs};
+    },
+    async "/api/event/templates"() {
+      await requireSuper();
+      return {ok: true, templates: EVENT_TEMPLATES};
+    },
+    async "/api/event"(q, b) {
+      await requireSuper();
+      const name = s(b.name).trim();
+      if (!name) throw new Error("Event နာမည် ထည့်ပါ");
+      const js = s(b.json);
+      if (js.length > 100000) throw new Error("JSON အရမ်းရှည်နေပါတယ်");
+      let compact;
+      try { compact = JSON.stringify(JSON.parse(js)); } catch (e) { throw new Error("JSON စာပုံစံ မမှန်ပါ: " + e.message); }
+      const shops = Array.isArray(b.shops) ? b.shops : [];
+      if (!b.allShops && !shops.length) throw new Error("ဆိုင်အားလုံး ဒါမှမဟုတ် ဆိုင်တစ်ဆိုင်ကို ရွေးပါ");
+      const id = s(b.id).trim() || newEventID();
+      await patchDoc("events/" + id, {name, enabled: !!b.enabled, allShops: !!b.allShops,
+        shops: b.allShops ? [] : shops, json: compact});
+      await touchServerTime("events/" + id, "updatedAt");
+      return {ok: true, id};
+    },
+    async "/api/event/delete"(q, b) {
+      await requireSuper();
+      if (!s(b.id).trim()) throw new Error("event id မပါပါ");
+      await deleteDoc("events/" + b.id);
+      return {ok: true};
+    },
+    async "/api/events/play"() {
+      await requireSignedIn();
+      const docs = await listCollection("events");
+      const events = docs.filter(d => d.enabled === true && d.allShops === true).map(d => ({id: s(d.__id), json: s(d.json)}));
+      return {ok: true, events};
+    }
+  };
+
+  return {
+    async handle(path, query, body) {
+      const fn = H[path];
+      if (!fn) throw new Error("Unknown endpoint " + path);
+      return fn(query, body || {});
+    },
+    storedEmail() {
+      try { const x = JSON.parse(localStorage.getItem(SKEY) || "null"); return x && x.email || ""; } catch (e) { return ""; }
+    }
+  };
+})();
+</script>
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+let state = {
+  signedIn: false, role: "", isSuper: false, email: "",
+  tab: 0, shops: [], requests: [],
+  shop: null, shopId: null, shopName: "",
+  sectionIndex: 0, day: new Date(), editMode: false, expanded: {},
+  shopTab: "sales", attMonth: curMonth()
+};
+
+/* ---------- api ---------- */
+async function api(path, opts) {
+  let body = {};
+  if (opts && opts.body) { try { body = JSON.parse(opts.body); } catch (e) {} }
+  const u = new URL(path, "http://x");
+  return Backend.handle(u.pathname, u.searchParams, body);
+}
+function post(path, body) {
+  return api(path, {method:"POST", body: JSON.stringify(body||{})});
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(text, isErr) {
+  let el = document.querySelector(".toast");
+  if (el) el.remove();
+  el = document.createElement("div");
+  el.className = "toast" + (isErr ? " err" : "");
+  el.textContent = text;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 3600);
+}
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function money(v) {
+  const n = Number(v) || 0;
+  return n.toLocaleString("en-US", {maximumFractionDigits:2});
+}
+function num(v) { const n = Number(v); return isNaN(n) ? 0 : n; }
+function str(v) { return v == null ? "" : String(v).trim(); }
+
+function pad2(n){ return n < 10 ? "0"+n : ""+n; }
+function dayKey(d){ return pad2(d.getDate())+"-"+pad2(d.getMonth()+1)+"-"+d.getFullYear(); }
+function monthKey(d){ return pad2(d.getMonth()+1)+"-"+d.getFullYear(); }
+function fmtTime(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  return pad2(d.getDate())+"."+pad2(d.getMonth()+1)+"."+d.getFullYear()+" "+
+         pad2(d.getHours())+":"+pad2(d.getMinutes());
+}
+function modeLabel(m) {
+  if (m === "glasses") return "Glasses";
+  if (m === "watches") return "Watches";
+  return "Glasses + Watches";
+}
+// dd-MM-yyyy with ASCII digits, whatever separator/digit set the phone used
+function normDate(v) {
+  let out = "";
+  for (const ch of str(v)) {
+    const code = ch.codePointAt(0);
+    if (code >= 0x1040 && code <= 0x1049) out += String.fromCharCode(48 + (code - 0x1040));
+    else if (ch === "." || ch === "/") out += "-";
+    else out += ch;
+  }
+  return out;
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  try {
+    const s = await api("/api/status");
+    if (s.signedIn) {
+      state.signedIn = true; state.role = s.role; state.isSuper = s.isSuper; state.email = s.email;
+      showApp();
+    } else {
+      $("login").classList.remove("hidden");
+      if (!$("email").value) $("email").value = Backend.storedEmail();
+    }
+  } catch (e) {
+    $("login").classList.remove("hidden");
+    $("loginMsg").textContent = e.message;
+  }
+}
+
+/* ---------- login ---------- */
+$("loginForm").addEventListener("submit", e => { e.preventDefault(); doLogin(); });
+
+$("resetLink").addEventListener("click", async (e) => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  const msg = $("loginMsg");
+  if (!email) { msg.style.color = ""; msg.textContent = "အပေါ်က Email ကွက်မှာ Email ကို မှန်မှန်ကန်ကန် ဖြည့်ပါ"; $("email").focus(); return; }
+  const link = $("resetLink");
+  link.style.pointerEvents = "none";
+  msg.style.color = "";
+  msg.textContent = "ပို့နေပါတယ်…";
+  try {
+    await post("/api/reset", {email});
+    msg.style.color = "var(--good)";
+    msg.textContent = email + " ကို Password reset link ပို့လိုက်ပါပြီ။ Spam folder ကိုလည်း စစ်ပါ";
+  } catch (err) {
+    msg.style.color = "";
+    msg.textContent = err.message;
+  } finally {
+    link.style.pointerEvents = "";
+  }
+});
+
+async function doLogin() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const btn = $("loginBtn");
+  const msg = $("loginMsg");
+  if (!email || !password) { msg.textContent = "Email နဲ့ Password ဖြည့်ပါ"; return; }
+  msg.style.color = "";
+  msg.textContent = "";
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>စစ်နေပါတယ်…';
+  try {
+    const r = await post("/api/login", {email, password, remember: $("remember").checked});
+    try { if ($("remember").checked && window.PasswordCredential && navigator.credentials) navigator.credentials.store(new PasswordCredential({id: email, password: password})).catch(() => {}); } catch (e) {}
+    state.signedIn = true; state.role = r.role; state.isSuper = r.isSuper; state.email = r.email;
+    $("password").value = "";
+    showApp();
+  } catch (e) {
+    msg.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Login";
+  }
+}
+
+function showApp() {
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("rolebar").textContent = (state.isSuper ? "Super Admin" : "Admin") +
+    (state.email ? "  ·  " + state.email : "");
+  state.tab = 0;
+  renderTabs();
+  loadShops();
+  loadRequests();
+  if (state.isSuper) loadEvents();
+  Fx.run();
+  startReqPolling();
+}
+
+$("logoutBtn").addEventListener("click", async () => {
+  Fx.stopAll(); stopReqPolling();
+  try { await post("/api/logout"); } catch(e) {}
+  state = {signedIn:false, role:"", isSuper:false, email:"", tab:0, shops:[], requests:[],
+           shop:null, shopId:null, shopName:"", sectionIndex:0, day:new Date(),
+           editMode:false, expanded:{}, shopTab:"sales", attMonth:curMonth()};
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("loginMsg").textContent = "";
+});
+
+$("refreshBtn").addEventListener("click", () => {
+  if (state.shopId) loadShop(state.shopId, state.shopName, state.shopTab);
+  else { state.attView = null; loadShops(); loadRequests(); if (state.isSuper) loadEvents(); }
+});
+
+/* ---------- tabs ---------- */
+function availableTabs() {
+  const tabs = ["sales"];
+  const sh = state.shop;
+  if (!sh) return tabs;
+  const t = sh.tables || {};
+  const hasStock = (sh.mode !== "watches" && (t.lens_types || []).length) ||
+                   (sh.mode !== "glasses" && (t.watch_brand || []).length);
+  if (hasStock) tabs.push("stock");
+  const att = sh.attendance || {};
+  if ((att.staff || []).length) tabs.push("attendance");
+  return tabs;
+}
+const TAB_LABEL = {sales:"ရောင်းရငွေ", stock:"Stock", attendance:"Attendance"};
+
+function renderTabs() {
+  const t = $("tabs");
+  if (state.shopId) {
+    t.innerHTML = availableTabs().map(k =>
+      `<button class="tab ${state.shopTab===k?"active":""}" data-tab="${k}">${TAB_LABEL[k]}</button>`).join("");
+    t.querySelectorAll(".tab").forEach(b => {
+      b.addEventListener("click", () => { state.shopTab = b.dataset.tab; renderTabs(); renderShop(); });
+    });
+    return;
+  }
+  t.innerHTML = `
+      <button class="tab ${state.tab===0?"active":""}" data-tab="0">ဆိုင်များ (${state.shops.length})</button>
+      <button class="tab ${state.tab===1?"active":""}" data-tab="1">Attendance</button>
+      <button class="tab ${state.tab===2?"active":""}" data-tab="2">Requests (${state.requests.length})</button>` +
+      (state.isSuper ? `<button class="tab ${state.tab===3?"active":""}" data-tab="3">Events</button>` : "");
+  t.querySelectorAll(".tab").forEach(b => {
+    b.addEventListener("click", () => { state.tab = Number(b.dataset.tab); renderTabs(); render(); });
+  });
+}
+
+/* ---------- data ---------- */
+async function loadShops() {
+  try {
+    const r = await api("/api/shops");
+    state.shops = r.shops || [];
+  } catch (e) { toast(e.message, true); state.shops = []; }
+  renderTabs(); render();
+}
+async function loadRequests() {
+  try {
+    const r = await api("/api/requests");
+    state.requests = r.requests || [];
+  } catch (e) { state.requests = []; }
+  renderTabs(); render();
+}
+
+/* ---------- realtime-ish request polling + notification ---------- */
+let reqPollTimer = null, seenReq = null;
+function beep() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.frequency.value = 880; g.gain.value = 0.15;
+    o.start(); o.stop(c.currentTime + 0.25);
+  } catch (e) {}
+}
+async function pollRequests() {
+  if (!state.signedIn) return;
+  try {
+    const r = await api("/api/requests");
+    const list = r.requests || [];
+    const ids = list.map(x => x.__id).sort().join("|");
+    const prev = (state.requests || []).map(x => x.__id).sort().join("|");
+    if (seenReq === null) seenReq = new Set(list.map(x => x.__id));
+    const fresh = list.filter(x => !seenReq.has(x.__id));
+    list.forEach(x => seenReq.add(x.__id));
+    if (ids !== prev) {
+      state.requests = list;
+      renderTabs();
+      if (!state.shopId && (state.tab === 2 || state.tab === 0)) render();
+    }
+    if (fresh.length) {
+      beep();
+      toast("🔔 Login request အသစ် " + fresh.length + " ခု ဝင်လာပါပြီ");
+      document.title = "(" + list.length + ") Shop Admin";
+      if (window.Notification && Notification.permission === "granted") {
+        new Notification("Login request အသစ်", {body: str(fresh[0].shopName) + " · " + str(fresh[0].model)});
+      }
+    } else if (!list.length) {
+      document.title = "Shop Admin";
+    }
+  } catch (e) { /* ignore transient errors */ }
+}
+function startReqPolling() {
+  stopReqPolling(); seenReq = null;
+  if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+  pollRequests();
+  reqPollTimer = setInterval(pollRequests, 8000);
+}
+function stopReqPolling() { if (reqPollTimer) clearInterval(reqPollTimer); reqPollTimer = null; }
+
+/* ---------- render ---------- */
+function render() {
+  if (state.shopId) { renderShop(); return; }
+  $("title").textContent = "Shop Admin";
+  const main = $("main");
+  if (state.tab === 0) renderShops(main);
+  else if (state.tab === 1) renderAttTab(main);
+  else if (state.tab === 3 && state.isSuper) renderEvents(main);
+  else renderRequests(main);
+}
+
+function renderShops(main) {
+  if (!state.shops.length) {
+    main.innerHTML = '<div class="empty">ဆိုင်မရှိသေးပါ</div>';
+    return;
+  }
+  main.innerHTML = state.shops.map(s => {
+    const id = esc(s.__id);
+    const name = esc(str(s.shopName) || s.__id);
+    const loc = esc(str(s.shopLocation));
+    const last = s.lastSyncAt ? new Date(s.lastSyncAt).getTime() : 0;
+    const stale = last > 0 && (Date.now() - last) > 2*24*3600*1000;
+    return `<div class="card click" data-shop="${id}" data-name="${esc(str(s.shopName)||s.__id)}">
+      <h3>${name}${loc ? " · " + loc : ""}</h3>
+      <div class="muted">Mode: ${esc(modeLabel(str(s.shopMode)))}</div>
+      <div class="muted">ဖုန်း: ${esc(str(s.ownerModel)) || "—"}</div>
+      <div class="muted ${last===0||stale?"warn":"good"}">နောက်ဆုံး Sync: ${fmtTime(s.lastSyncAt)}${stale?"  ⚠":""}</div>
+    </div>`;
+  }).join("");
+  main.querySelectorAll("[data-shop]").forEach(el => {
+    el.addEventListener("click", () => loadShop(el.dataset.shop, el.dataset.name));
+  });
+}
+
+function renderRequests(main) {
+  if (!state.requests.length) {
+    main.innerHTML = '<div class="empty">စောင့်နေတဲ့ request မရှိပါ</div>';
+    return;
+  }
+  main.innerHTML = state.requests.map(r => {
+    const id = esc(r.__id);
+    return `<div class="card click" data-req="${id}">
+      <h3>${esc(str(r.shopName))} · ${esc(str(r.shopLocation))}</h3>
+      <div class="warn" style="font-weight:700">📱 ${esc(str(r.model))} က Login ဝင်ခွင့် တောင်းနေပါတယ်</div>
+      <div class="muted">တောင်းဆိုချိန်: ${fmtTime(r.requestedAt)}</div>
+    </div>`;
+  }).join("");
+  main.querySelectorAll("[data-req]").forEach(el => {
+    el.addEventListener("click", () => {
+      const req = state.requests.find(x => x.__id === el.dataset.req);
+      if (req) confirmRequest(req);
+    });
+  });
+}
+
+/* ---------- approve / deny ---------- */
+function confirmRequest(req) {
+  const shop = state.shops.find(s => s.__id === str(req.shopId));
+  let msg = `${str(req.model)} က ${str(req.shopName)} · ${str(req.shopLocation)} ကို သုံးခွင့် တောင်းနေပါတယ်။\n\n`;
+  if (shop) {
+    msg += `လက်ရှိဖုန်း: ${str(shop.ownerModel) || "—"}\nနောက်ဆုံး Sync: ${fmtTime(shop.lastSyncAt)}\n\n`;
+  }
+  msg += "ခွင့်ပြုရင် လက်ရှိဖုန်းကို အသုံးပြုခွင့် အလိုအလျောက် ပိတ်သွားပြီး ဖုန်းသစ်က ဒီဆိုင်ရဲ့ data နဲ့ ဆက်သုံးပါမယ်။";
+
+  showModal({
+    title: "Login request",
+    body: `<div class="muted" style="white-space:pre-wrap;line-height:1.7">${esc(msg)}</div>`,
+    buttons: [
+      {label:"ငြင်းပယ်မယ်", cls:"ghost", onClick: (close) => { close(); denyRequest(req); }},
+      {label:"ခွင့်ပြုမယ်", cls:"", onClick: (close) => { close(); approveRequest(req); }}
+    ]
+  });
+}
+
+async function approveRequest(req) {
+  try {
+    await post("/api/approve", {
+      requestId: req.__id, shopId: str(req.shopId), uid: str(req.uid), model: str(req.model)
+    });
+    toast("ခွင့်ပြုပြီးပါပြီ");
+    loadShops(); loadRequests();
+  } catch (e) { toast(e.message, true); }
+}
+async function denyRequest(req) {
+  try {
+    await post("/api/deny", {requestId: req.__id});
+    toast("ငြင်းပယ်လိုက်ပါပြီ");
+    loadRequests();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- shop detail ---------- */
+async function loadShop(id, name, keepTab) {
+  state.shopId = id; state.shopName = name || id;
+  state.tab = 0; state.sectionIndex = 0; state.editMode = false; state.expanded = {};
+  if (!keepTab) { state.day = new Date(); state.attMonth = curMonth(); }
+  if (!keepTab) state.shopTab = "sales";
+  $("title").textContent = state.shopName;
+  $("main").innerHTML = '<div class="empty">ဆွဲနေပါတယ်…</div>';
+  renderTabs();
+  try {
+    const r = await api("/api/shop?id=" + encodeURIComponent(id));
+    state.shop = r;
+    state.shopName = r.shopLabel || state.shopName;
+    $("title").textContent = state.shopName;
+    const tabs = availableTabs();
+    if (!tabs.includes(state.shopTab)) {
+      if (keepTab) toast("ဒီဆိုင်မှာ " + TAB_LABEL[state.shopTab] + " မရှိလို့ ရောင်းရငွေကို ပြထားပါတယ်");
+      state.shopTab = "sales";
+    }
+    renderTabs();
+    renderShop();
+  } catch (e) {
+    $("main").innerHTML = '<div class="empty bad">⚠ ' + esc(e.message) + '</div>';
+  }
+}
+
+function backToShops() {
+  state.shopId = null; state.shop = null; state.editMode = false; state.shopTab = "sales";
+  $("title").textContent = "Shop Admin";
+  state.tab = 0;
+  renderTabs(); render();
+}
+
+function sections() {
+  const mode = state.shop.mode;
+  const showG = mode !== "watches";
+  const showW = mode !== "glasses";
+  const list = [];
+  if (showG) {
+    list.push({title:"မျက်မှန်အရောင်း", table:"glasses", expense:false});
+    list.push({title:"မျက်ကပ်မှန်အရောင်း", table:"contacts", expense:false});
+  }
+  if (showW) {
+    list.push({title:"နာရီအရောင်း", table:"watches", expense:false});
+    list.push({title:"နာရီပြင် (Watch Service)", table:"services", expense:false});
+  }
+  if (showG) list.push({title: showW ? "ကုန်ကျစရိတ် (မျက်မှန်)" : "ကုန်ကျစရိတ်", table:"summary", expense:true});
+  if (showW) list.push({title: showG ? "ကုန်ကျစရိတ် (နာရီ)" : "ကုန်ကျစရိတ်", table:"wsummary", expense:true});
+  return list;
+}
+
+function rowsOf(table) {
+  const t = state.shop.tables || {};
+  return t[table] || [];
+}
+
+function renderShop() {
+  const main = $("main");
+  const s = state.shop;
+  if (!s) return;
+  const ctrl = s.control || {};
+  const lastSync = ctrl.lastSyncAt ? new Date(ctrl.lastSyncAt).getTime() : 0;
+
+  let html = "";
+  // super admin bar
+  if (s.isSuper) {
+    html += `<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 14px">
+      <label style="margin:0;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);font-weight:600">
+        <input type="checkbox" id="editToggle" ${state.editMode?"checked":""} style="width:16px;height:16px">
+        Edit mode
+      </label>
+      <div style="flex:1"></div>
+    </div>`;
+  }
+  const nav = navList();
+  const navIndex = nav.findIndex(x => x.__id === state.shopId);
+  html += `<div class="shopnav">
+    <button class="btn small ghost" id="backBtn">← Back</button>
+    <button class="btn small ghost" id="prevShop" ${nav.length<2?"disabled":""}>◀ ရှေ့ဆိုင်</button>
+    <div class="mid">${esc(state.shopName)}<small>${navIndex>=0?(navIndex+1)+" / "+nav.length:""}</small></div>
+    <button class="btn small ghost" id="nextShop" ${nav.length<2?"disabled":""}>နောက်ဆိုင် ▶</button>
+  </div>`;
+
+  if (state.shopTab === "sales") {
+    html += `<div class="datestrip">
+      <button class="arrow" id="prevDay">◀</button>
+      <button class="datechip" id="dateChip">${dayKey(state.day)}</button>
+      <button class="arrow" id="nextDay">▶</button>
+    </div>`;
+  }
+  html += `<div class="statusline">${esc(modeLabel(s.mode))} · ${esc(str(ctrl.ownerModel)) || "—"} · Sync ${fmtTime(ctrl.lastSyncAt)}</div>`;
+  html += `<div id="shopBody"></div>`;
+  main.innerHTML = html;
+
+  $("backBtn").addEventListener("click", backToShops);
+  $("prevShop").addEventListener("click", () => navShop(-1));
+  $("nextShop").addEventListener("click", () => navShop(1));
+  if ($("editToggle")) {
+    $("editToggle").addEventListener("change", e => {
+      state.editMode = e.target.checked;
+      renderShop();
+    });
+  }
+  if ($("backupBtn")) $("backupBtn").addEventListener("click", doBackup);
+  if ($("restoreBtn")) $("restoreBtn").addEventListener("click", doRestore);
+  if ($("prevDay")) $("prevDay").addEventListener("click", () => {
+    state.day.setDate(state.day.getDate() - 1); renderShop();
+  });
+  if ($("nextDay")) $("nextDay").addEventListener("click", () => {
+    state.day.setDate(state.day.getDate() + 1); renderShop();
+  });
+  if ($("dateChip")) $("dateChip").addEventListener("click", () => {
+    const v = prompt("ရက်စွဲ (dd-MM-yyyy)", dayKey(state.day));
+    if (!v) return;
+    const m = normDate(v).match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+    if (!m) { toast("dd-MM-yyyy ပုံစံနဲ့ ထည့်ပါ", true); return; }
+    state.day = new Date(Number(m[3]), Number(m[2])-1, Number(m[1]));
+    renderShop();
+  });
+
+  const body = $("shopBody");
+  if (state.shopTab === "sales") renderSales(body);
+  else if (state.shopTab === "stock") renderStock(body);
+  else renderAttendance(body);
+}
+
+function attShops() {
+  const f = state.shops.filter(x => num((x.counts || {}).attendanceStaff) > 0);
+  return f.length ? f : state.shops;
+}
+
+function navList() {
+  if (!state.shopId) return attShops();
+  const needStaff = state.shopTab === "attendance";
+  return state.shops.filter(x => !needStaff || num((x.counts || {}).attendanceStaff) > 0 || x.__id === state.shopId);
+}
+
+function navShop(delta) {
+  const list = navList();
+  if (list.length < 2) return;
+  let i = list.findIndex(x => x.__id === (state.shopId || state.attShopId));
+  if (i < 0) i = 0;
+  const next = list[(i + delta + list.length) % list.length];
+  if (!state.shopId) { state.attShopId = next.__id; state.attView = null; render(); return; }
+  loadShop(next.__id, str(next.shopName) || next.__id, state.shopTab);
+}
+
+async function loadAttendance(id) {
+  try {
+    const r = await api("/api/attendance?id=" + encodeURIComponent(id));
+    if (state.shopId || state.tab !== 1 || state.attShopId !== id) return;
+    state.attView = {id, attendance: r.attendance || {}, salary: r.salary || null};
+  } catch (e) {
+    toast(e.message, true);
+    state.attView = {id, attendance: {}};
+  }
+  render();
+}
+
+function shopLabelOf(x) {
+  const n = str(x.shopName) || x.__id, l = str(x.shopLocation);
+  return l ? n + " · " + l : n;
+}
+
+function rerenderAtt() {
+  if (state.shopId) renderShop(); else render();
+}
+
+function renderAttTab(main) {
+  $("title").textContent = "Attendance";
+  if (!state.shops.length) { main.innerHTML = '<div class="empty">ဆိုင်မရှိသေးပါ</div>'; return; }
+  if (!state.shops.some(x => x.__id === state.attShopId)) state.attShopId = attShops()[0].__id;
+  const list = navList();
+  const options = state.shops.map(x => {
+    const has = num((x.counts || {}).attendanceStaff) > 0;
+    return `<option value="${esc(x.__id)}" ${x.__id===state.attShopId?"selected":""}>${esc(shopLabelOf(x))}${has?"":" (data မရှိ)"}</option>`;
+  }).join("");
+  const idx = list.findIndex(x => x.__id === state.attShopId);
+  main.innerHTML = `<div class="shopnav">
+      <button class="btn small ghost" id="prevShop" ${list.length<2?"disabled":""}>◀ ရှေ့ဆိုင်</button>
+      <div class="mid"><select id="attShopSel" style="width:100%;padding:9px;border:1px solid var(--divider);border-radius:10px;font-size:14px;font-family:inherit">${options}</select>
+        <small>${idx>=0?(idx+1)+" / "+list.length:""}</small></div>
+      <button class="btn small ghost" id="nextShop" ${list.length<2?"disabled":""}>နောက်ဆိုင် ▶</button>
+    </div><div id="attBody"></div>`;
+  $("prevShop").addEventListener("click", () => navShop(-1));
+  $("nextShop").addEventListener("click", () => navShop(1));
+  $("attShopSel").addEventListener("change", e => { state.attShopId = e.target.value; state.attView = null; render(); });
+  const body = $("attBody");
+  if (!state.attView || state.attView.id !== state.attShopId) {
+    body.innerHTML = '<div class="empty">ဆွဲနေပါတယ်…</div>';
+    loadAttendance(state.attShopId);
+    return;
+  }
+  renderAttendance(body);
+}
+
+document.addEventListener("keydown", e => {
+  if (!(state.shopId || state.tab === 1) || !e.altKey || document.querySelector(".overlay")) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); navShop(-1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); navShop(1); }
+});
+
+function curMonth() {
+  const n = new Date();
+  return n.getFullYear() + "-" + pad2(n.getMonth() + 1);
+}
+function shiftMonth(ym, delta) {
+  const p = ym.split("-").map(Number);
+  const d = new Date(p[0], p[1] - 1 + delta, 1);
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+}
+function monthLen(ym) {
+  const p = ym.split("-").map(Number);
+  return new Date(p[0], p[1], 0).getDate();
+}
+function lastDayOf(ym) {
+  return ym === curMonth() ? new Date().getDate() : monthLen(ym);
+}
+function startDayOf(ym, st) {
+  const join = st.join || "";
+  if (!join) return 1;
+  const jm = join.slice(0, 7);
+  if (jm < ym) return 1;
+  if (jm === ym) return Number(join.slice(8, 10)) || 1;
+  return monthLen(ym) + 1;
+}
+function curAtt() {
+  return state.shopId ? ((state.shop || {}).attendance || {}) : ((state.attView || {}).attendance || {});
+}
+function curSalary() {
+  const sal = state.shopId ? (state.shop || {}).salary : (state.attView || {}).salary;
+  return sal && sal.enabled ? sal : null;
+}
+function attValue(ym, name, day) {
+  const m = (curAtt().days || {})[ym] || {};
+  return (m[name] || {})[String(day)] || "";
+}
+function isToday(ym, day) {
+  return ym === curMonth() && day === new Date().getDate();
+}
+function offDays(ym, st) {
+  let n = 0;
+  const last = lastDayOf(ym);
+  for (let d = startDayOf(ym, st); d <= last; d++) {
+    const v = attValue(ym, st.name, d);
+    if (v === "L" || (v === "" && !isToday(ym, d))) n++;
+  }
+  return n;
+}
+function clock(min) {
+  const h = Math.floor(min / 60) % 12;
+  return (h === 0 ? 12 : h) + ":" + pad2(min % 60);
+}
+function service(join) {
+  if (!join) return "—";
+  const p = join.split("-").map(Number);
+  const n = new Date();
+  let Y = n.getFullYear() - p[0], M = n.getMonth() + 1 - p[1], D = n.getDate() - p[2];
+  if (D < 0) { M--; D += new Date(n.getFullYear(), n.getMonth(), 0).getDate(); }
+  if (M < 0) { Y--; M += 12; }
+  if (Y < 0) return "—";
+  return Y + " နှစ် " + M + " လ " + D + " ရက်";
+}
+
+function monthBar(ym) {
+  const atNow = ym >= curMonth();
+  return `<div class="datestrip">
+    <button class="arrow" id="prevMonth">◀</button>
+    <button class="datechip" id="monthChip">${ym}</button>
+    <button class="arrow" id="nextMonth" ${atNow?"disabled":""}>▶</button>
+  </div>`;
+}
+function bindMonthBar(body) {
+  body.querySelector("#prevMonth").addEventListener("click", () => { state.attMonth = shiftMonth(state.attMonth, -1); rerenderAtt(); });
+  body.querySelector("#nextMonth").addEventListener("click", () => {
+    if (state.attMonth < curMonth()) { state.attMonth = shiftMonth(state.attMonth, 1); rerenderAtt(); }
+  });
+  body.querySelector("#monthChip").addEventListener("click", () => { state.attMonth = curMonth(); rerenderAtt(); });
+}
+function bottomNav() {
+  const nav = navList();
+  if (nav.length < 2) return "";
+  return `<div class="shopnav" style="margin-top:14px">
+    <button class="btn small ghost" id="prevShop2">◀ ရှေ့ဆိုင်</button>
+    <div class="mid"><small>Alt + ← / → နဲ့လည်း ဆိုင်ပြောင်းလို့ရပါတယ်</small></div>
+    <button class="btn small" id="nextShop2">နောက်ဆိုင် ▶</button>
+  </div>`;
+}
+function bindBottomNav(body) {
+  const a = body.querySelector("#prevShop2"), b = body.querySelector("#nextShop2");
+  if (a) a.addEventListener("click", () => navShop(-1));
+  if (b) b.addEventListener("click", () => navShop(1));
+}
+
+function renderAttendance(body) {
+  const att = curAtt();
+  const staff = att.staff || [];
+  const ym = state.attMonth;
+  const last = lastDayOf(ym);
+  const todayDay = ym === curMonth() ? new Date().getDate() : 0;
+  let html = monthBar(ym);
+  const salary = curSalary();
+  if (!staff.length) {
+    body.innerHTML = html + '<div class="empty">Attendance data မရှိသေးပါ</div>' + bottomNav();
+    bindMonthBar(body); bindBottomNav(body);
+    return;
+  }
+  let head = '<tr><th class="nm">Staff Name</th>';
+  for (let d = 1; d <= last; d++) head += `<th class="${d===todayDay?"today":""}">${d}</th>`;
+  head += "<th>Off</th></tr>";
+  let rows = "";
+  for (const st of staff) {
+    const start = startDayOf(ym, st);
+    let off = 0;
+    let line = `<tr><td class="nm">${esc(st.name)}</td>`;
+    for (let d = 1; d <= last; d++) {
+      const cls = d === todayDay ? "today" : "";
+      if (d < start) { line += '<td class="before"></td>'; continue; }
+      const v = attValue(ym, st.name, d);
+      if (v === "L") {
+        off++;
+        const label = (off <= 2 && st.paid && start === 1) ? "နား" : "ခွင့်";
+        line += `<td class="${cls}"><span class="off">${label}</span></td>`;
+      } else if (v) {
+        const t = v.split(",");
+        const i = t[0] !== "" && t[0] != null ? Number(t[0]) : null;
+        const o = t[1] !== "" && t[1] != null ? Number(t[1]) : null;
+        line += `<td class="${cls}">` +
+          (i != null ? `<div class="${i>=500?"late":"ok"}">${clock(i)}</div>` : "<div>&nbsp;</div>") +
+          (o != null ? `<div class="${o>=(att.closeMin||1080)+20?"late":"ok"}">${clock(o)}</div>` : "<div>&nbsp;</div>") + "</td>";
+      } else {
+        line += `<td class="${cls}"></td>`;
+      }
+    }
+    line += `<td class="sum">${offDays(ym, st)}</td></tr>`;
+    rows += line + `<tr class="gap"><td colspan="${last+2}"></td></tr>`;
+  }
+  const minW = 172 + last * 30;
+  html += `<div class="attwrap"><table class="att" style="min-width:${minW}px"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+
+  html += '<div class="card" style="margin-top:14px"><h3 style="color:var(--dark);font-size:14px">ဝန်ထမ်းအချက်အလက်</h3>';
+  for (const st of staff) {
+    html += `<div class="kv"><span class="k">${esc(st.name)}</span>
+      <span class="v" style="font-size:13px">${esc(st.join || "—")} · ${esc(service(st.join))}</span></div>`;
+  }
+  html += "</div>";
+  if (salary) html += salaryHtml(ym, staff, salary);
+  html += bottomNav();
+  body.innerHTML = html;
+  bindMonthBar(body); bindBottomNav(body);
+}
+
+function salaryHtml(ym, staff, sal) {
+  const days = monthLen(ym);
+  let html = "";
+  let tBase=0, tPay=0, tBonus=0, tAdv=0, tFine=0, tNet=0;
+  let rows = "";
+  for (const st of staff) {
+    const base = num((sal.base || {})[st.name]);
+    const start = startDayOf(ym, st);
+    const paid = (start === 1 && st.paid) ? 2 : 0;
+    const off = offDays(ym, st);
+    const counted = Math.max(0, days - start + 1 + paid - off);
+    const pay = Math.round(base / days * counted / 1000) * 1000;
+    const ex = ((sal.pay || {})[ym] || {})[st.name] || [0, 0, 0];
+    const net = pay + num(ex[0]) - num(ex[1]) - num(ex[2]);
+    tBase += base; tPay += pay; tBonus += num(ex[0]); tAdv += num(ex[1]); tFine += num(ex[2]); tNet += net;
+    rows += `<tr><td>${esc(st.name)}</td><td>${money(base)}</td><td>${off}</td><td>${counted}</td>
+      <td>${money(pay)}</td><td class="good">${money(ex[0])}</td><td class="bad">${money(ex[1])}</td>
+      <td class="bad">${money(ex[2])}</td><td><b>${money(net)}</b></td></tr>`;
+  }
+  rows += `<tr class="total"><td>Total</td><td>${money(tBase)}</td><td></td><td></td><td>${money(tPay)}</td>
+    <td>${money(tBonus)}</td><td>${money(tAdv)}</td><td>${money(tFine)}</td><td>${money(tNet)}</td></tr>`;
+  html += `<div class="card" style="padding:0;overflow-x:auto;margin-top:14px">
+    <h3 style="color:var(--dark);font-size:14px;padding:12px 14px 0">လစာ (${ym})</h3><table class="sal">
+    <thead><tr><th>Staff</th><th>Base</th><th>Off</th><th>Days paid</th><th>Pay</th>
+    <th>Bonus</th><th>Advance</th><th>Fine</th><th>Net</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return html;
+}
+
+/* ---------- sales ---------- */
+function renderSales(body) {
+  const list = sections();
+  if (state.sectionIndex >= list.length) state.sectionIndex = 0;
+  const today = dayKey(state.day);
+  const month = monthKey(state.day);
+
+  let html = '<div class="chips">';
+  list.forEach((sec, i) => {
+    html += `<button class="chip ${i===state.sectionIndex?"active":""}" data-sec="${i}">${esc(sec.title)}</button>`;
+  });
+  html += "</div>";
+
+  if (state.editMode && state.shop.isSuper) {
+    html += '<div class="editbanner">✎ Edit mode ဖွင့်ထားပါတယ် — row ကို နှိပ်ပြီး ပြင်ပါ</div>';
+  }
+
+  const sec = list[state.sectionIndex];
+  const dayRows = [];
+  let dayCash=0, dayKpay=0, dayAmount=0, monthAmount=0;
+  for (const row of rowsOf(sec.table)) {
+    const d = normDate(row.date);
+    if (d === today) {
+      dayRows.push(row);
+      if (sec.expense) dayAmount += num(row.expenses);
+      else { dayCash += num(row.cash); dayKpay += num(row.kpay); dayAmount += num(row.cash)+num(row.kpay); }
+    }
+    if (d.endsWith(month)) {
+      if (sec.expense) monthAmount += num(row.expenses);
+      else monthAmount += num(row.cash)+num(row.kpay);
+    }
+  }
+  dayRows.sort((a,b) => num(a.id) - num(b.id));
+
+  // table
+  html += '<div class="tbl">';
+  if (sec.expense) {
+    html += `<div class="thead"><div class="c" style="flex:2">Reason</div><div class="c r" style="flex:1">Amount</div></div>`;
+  } else {
+    html += `<div class="thead">
+      <div class="c r" style="flex:1">No</div>
+      <div class="c r" style="flex:2">Cash</div>
+      <div class="c r" style="flex:2">Kpay</div>
+      <div class="c r" style="flex:2">Total</div>
+      <div class="c r" style="flex:2">Remark</div></div>`;
+  }
+  if (!dayRows.length) {
+    html += '<div class="empty">ဒီနေ့ စာရင်းမရှိပါ</div>';
+  }
+  for (const row of dayRows) {
+    const editable = state.editMode && state.shop.isSuper;
+    if (sec.expense) {
+      html += `<div class="trow ${editable?"editable":""}" data-row="${esc(row.id)}">
+        <div class="c" style="flex:2">${esc(str(row.reason)) || "—"}</div>
+        <div class="c r bad" style="flex:1">${money(row.expenses)}</div></div>`;
+    } else {
+      const total = num(row.cash) + num(row.kpay);
+      html += `<div class="trow ${editable?"editable":""}" data-row="${esc(row.id)}">
+        <div class="c r" style="flex:1">${esc(str(row.number))}</div>
+        <div class="c r good" style="flex:2">${money(row.cash)}</div>
+        <div class="c r" style="flex:2;color:var(--info)">${money(row.kpay)}</div>
+        <div class="c r bad" style="flex:2">${money(total)}</div>
+        <div class="c r" style="flex:2">${esc(str(row.remark))}</div></div>`;
+    }
+  }
+  html += "</div>";
+
+  // totals card
+  html += '<div class="card" style="margin-top:16px">';
+  if (sec.expense) {
+    html += `<div class="kv"><span class="k">Total</span><span class="v" style="color:var(--info)">${money(dayAmount)}</span></div>
+             <div class="divider"></div>
+             <div class="kv"><span class="k">MT</span><span class="v good">${money(monthAmount)}</span></div>`;
+  } else {
+    html += `<div class="kv"><span class="k">Total</span><span class="v" style="color:var(--info)">${money(dayAmount)}</span></div>
+             <div class="divider"></div>
+             <div class="kv"><span class="k">Kpay</span><span class="v">${money(dayKpay)}</span></div>
+             <div class="divider"></div>
+             <div class="kv"><span class="k">Cash</span><span class="v">${money(dayCash)}</span></div>
+             <div class="divider"></div>
+             <div class="kv"><span class="k">MT</span><span class="v good">${money(monthAmount)}</span></div>`;
+  }
+  html += "</div>";
+
+  // whole-shop summary
+  let dInc=0, dExp=0, mInc=0, mExp=0;
+  for (const s2 of list) {
+    for (const row of rowsOf(s2.table)) {
+      const d = normDate(row.date);
+      const amt = s2.expense ? num(row.expenses) : num(row.cash)+num(row.kpay);
+      if (d === today) { if (s2.expense) dExp += amt; else dInc += amt; }
+      if (d.endsWith(month)) { if (s2.expense) mExp += amt; else mInc += amt; }
+    }
+  }
+  html += `<div class="card">
+    <h3 style="color:var(--dark);font-size:14px">ဆိုင်တစ်ဆိုင်လုံး · ${today}</h3>
+    <div class="kv"><span class="k">ရောင်းရငွေ</span><span class="v good">${money(dInc)}</span></div>
+    <div class="kv"><span class="k">ကုန်ကျစရိတ်</span><span class="v bad">${money(dExp)}</span></div>
+    <div class="kv"><span class="k">ကျန်ငွေ</span><span class="v">${money(dInc-dExp)}</span></div>
+    <div class="divider"></div>
+    <h3 style="color:var(--dark);font-size:14px">လစဉ် (${month})</h3>
+    <div class="kv"><span class="k">ရောင်းရငွေ</span><span class="v good">${money(mInc)}</span></div>
+    <div class="kv"><span class="k">ကုန်ကျစရိတ်</span><span class="v bad">${money(mExp)}</span></div>
+    <div class="kv"><span class="k">ကျန်ငွေ</span><span class="v">${money(mInc-mExp)}</span></div>
+  </div>`;
+
+  body.innerHTML = html;
+  body.querySelectorAll("[data-sec]").forEach(el => {
+    el.addEventListener("click", () => { state.sectionIndex = Number(el.dataset.sec); renderShop(); });
+  });
+  body.querySelectorAll("[data-row]").forEach(el => {
+    el.addEventListener("click", () => {
+      if (!state.editMode || !state.shop.isSuper) return;
+      const row = dayRows.find(r => String(r.id) === el.dataset.row);
+      if (row) editRow(sec, row);
+    });
+  });
+}
+
+/* ---------- stock ---------- */
+function renderStock(body) {
+  const mode = state.shop.mode;
+  let html = "";
+  if (mode !== "watches") html += stockCard("မျက်မှန် Stock", "lens_types", "lens_history", "lens_id", "lens_name");
+  if (mode !== "glasses") html += stockCard("နာရီ Stock", "watch_brand", "watch_history", "watch_brand_id", "watch_brand_name");
+  body.innerHTML = html;
+  body.querySelectorAll("[data-stock]").forEach(el => {
+    el.addEventListener("click", () => {
+      const k = el.dataset.stock;
+      state.expanded[k] = !state.expanded[k];
+      renderShop();
+    });
+  });
+}
+
+function stockCard(title, typeTable, historyTable, fk, nameCol) {
+  const types = rowsOf(typeTable).slice().sort((a,b) =>
+    str(a[nameCol]).localeCompare(str(b[nameCol]), undefined, {sensitivity:"base"}));
+  const history = {};
+  for (const row of rowsOf(historyTable)) {
+    const key = Math.trunc(num(row[fk]));
+    (history[key] = history[key] || []).push(row);
+  }
+  let grand = 0;
+  let items = "";
+  for (const type of types) {
+    const id = Math.trunc(num(type.id));
+    const key = historyTable + ":" + id;
+    const list = (history[id] || []).slice().sort((a,b) => num(a.id) - num(b.id));
+    let inQ = 0, outQ = 0;
+    for (const r of list) { inQ += num(r.qty_in); outQ += num(r.qty_out); }
+    const last = list.length ? list[list.length-1] : null;
+    const balance = last && last.balance != null ? num(last.balance) : (inQ - outQ);
+    grand += balance;
+    const open = !!state.expanded[key];
+    let hist = "";
+    if (open) {
+      const shown = list.slice().reverse().slice(0, 50);
+      hist = shown.map(r => {
+        const rem = str(r.remark);
+        return `<div class="hist">${esc(str(r.date_time))}<br>ဝင် ${money(r.qty_in)} · ထွက် ${money(r.qty_out)} → ${money(r.balance)}${rem?" · "+esc(rem):""}</div>`;
+      }).join("");
+      if (list.length > 50) hist += '<div class="hist muted">… နောက်ဆုံး ၅၀ ကြောင်းပဲ ပြထားပါတယ်</div>';
+    }
+    items += `<div class="stockitem" data-stock="${esc(key)}">
+      <div class="stocktop"><span>${esc(str(type[nameCol])) || "—"}</span>
+        <span class="${balance<=0?"bad":"good"}">${money(balance)}</span></div>
+      <div class="muted">ဝင် ${money(inQ)} · ထွက် ${money(outQ)} ${open?"▲":"▼ (အသေးစိတ်)"}</div>
+      ${hist}
+    </div>`;
+  }
+  if (!types.length) items = '<div class="empty">—</div>';
+  return `<div class="card"><h3 style="color:var(--dark)">${esc(title)}</h3>${items}
+    <div class="divider"></div>
+    <div class="kv"><span class="k">စုစုပေါင်း လက်ကျန်</span><span class="v">${money(grand)}</span></div></div>`;
+}
+
+/* ---------- row edit ---------- */
+function editRow(sec, row) {
+  const id = Math.trunc(num(row.id));
+  const isExp = sec.expense;
+  const fields = [];
+  fields.push({key:"date", label:"ရက်စွဲ (dd.MM.yyyy)", value: str(row.date), type:"text"});
+  if (isExp) {
+    fields.push({key:"reason", label:"အကြောင်းအရာ", value: str(row.reason), type:"text"});
+    fields.push({key:"expenses", label:"ကုန်ကျငွေ", value: String(num(row.expenses)), type:"number"});
+  } else {
+    fields.push({key:"number", label:"နံပါတ် / အမည်", value: str(row.number), type:"text"});
+    fields.push({key:"cash", label:"Cash", value: String(num(row.cash)), type:"number"});
+    fields.push({key:"kpay", label:"Kpay", value: String(num(row.kpay)), type:"number"});
+    fields.push({key:"remark", label:"မှတ်ချက်", value: str(row.remark), type:"text"});
+  }
+  const body = fields.map(f =>
+    `<label>${esc(f.label)}</label>
+     <input type="${f.type}" data-f="${f.key}" value="${esc(f.value)}" ${f.type==="number"?'step="any"':''}>`
+  ).join("") +
+  '<div class="note">Cloud ထဲမှာ ပြင်ပါမယ်။ ဆိုင်ဖုန်း (v1.1) online ဖြစ်တဲ့အခါ ဖုန်းထဲမှာလည်း အလိုအလျောက် လိုက်ပြောင်းပါမယ်။</div>';
+
+  showModal({
+    title: sec.title + " · #" + id,
+    body,
+    buttons: [
+      {label:"Cancel", cls:"ghost", onClick: (close) => close()},
+      {label:"သိမ်းမယ်", cls:"", onClick: async (close) => {
+        const changes = {};
+        for (const f of fields) {
+          const el = document.querySelector('[data-f="'+f.key+'"]');
+          const v = el.value.trim();
+          if (f.type === "number") {
+            const n = v === "" ? 0 : Number(v.replace(/,/g,""));
+            if (isNaN(n)) { toast(f.label + " ကို ဂဏန်းနဲ့ ထည့်ပါ", true); return; }
+            if (n !== num(row[f.key])) changes[f.key] = n;
+          } else if (f.key === "date") {
+            const nd = normDate(v);
+            if (!/^\d{1,2}-\d{1,2}-\d{4}$/.test(nd)) { toast("ရက်စွဲကို dd.MM.yyyy ပုံစံနဲ့ ထည့်ပါ", true); return; }
+            if (nd !== normDate(row.date)) changes.date = v.replace(/[./]/g, ".");
+          } else {
+            if (v !== str(row[f.key])) changes[f.key] = v;
+          }
+        }
+        if (!Object.keys(changes).length) { close(); toast("ပြောင်းလဲမှု မရှိပါ"); return; }
+        try {
+          await post("/api/row", {shopId: state.shopId, table: sec.table, rowId: id, fields: changes});
+          close();
+          toast("သိမ်းပြီးပါပြီ");
+          loadShop(state.shopId, state.shopName);
+        } catch (e) { toast(e.message, true); }
+      }}
+    ]
+  });
+}
+
+/* ---------- backup / restore ---------- */
+function doBackup() {
+  const url = "/api/backup?id=" + encodeURIComponent(state.shopId);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast("Backup ဖိုင် စတင် ဆွဲချနေပါတယ်…");
+}
+
+function doRestore() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".db,application/octet-stream";
+  input.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    showModal({
+      title: "Restore အတည်ပြုပါ",
+      body: `<div class="muted" style="line-height:1.7">
+        <b>${esc(file.name)}</b> ထဲက data ကို "<b>${esc(state.shopName)}</b>" ရဲ့ Cloud ထဲကို အစားထိုးပါမယ်။
+        လက်ရှိ Cloud data ကို Safety copy အဖြစ် app ထဲမှာ အလိုအလျောက် သိမ်းထားပါမယ်။<br><br>
+        ဆိုင်ဖုန်း (v1.1) online ဖြစ်တဲ့အခါ ဖုန်းထဲက data ကိုလည်း ဒီအတိုင်း လိုက်ပြောင်းပါမယ်။
+      </div>`,
+      buttons: [
+        {label:"Cancel", cls:"ghost", onClick: (close) => close()},
+        {label:"Restore လုပ်မယ်", cls:"danger", onClick: async (close) => {
+          close();
+          const fd = new FormData();
+          fd.append("file", file);
+          toast("Restore လုပ်နေပါတယ်… မပိတ်ပါနဲ့");
+          try {
+            const res = await fetch("/api/restore?id=" + encodeURIComponent(state.shopId),
+              {method:"POST", body: fd});
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || "Restore မအောင်မြင်ပါ");
+            showModal({
+              title: "Restore ပြီးပါပြီ",
+              body: `<div class="muted" style="white-space:pre-wrap;line-height:1.7">${esc(data.report)}</div>`,
+              buttons: [{label:"OK", cls:"", onClick: (c) => c()}]
+            });
+            loadShop(state.shopId, state.shopName);
+          } catch (e) { toast(e.message, true); }
+        }}
+      ]
+    });
+  });
+  input.click();
+}
+
+/* ---------- modal ---------- */
+/* ---------- events (super admin) ---------- */
+const EV_MAX = 100000;
+const EV_DATE = /^\d{4}-\d{2}-\d{2}(\.\.\d{4}-\d{2}-\d{2})?$/;
+const EV_YEARLY = /^\d{2}-\d{2}(\.\.\d{2}-\d{2})?$/;
+const EV_COLOR = /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
+const EV_PATH = /^[MmLlHhVvCcSsQqTtZz0-9eE.,+\-\s]+$/;
+const EV_EASE = ["linear","in","out","inOut","back","elastic","bounce"];
+const EV_SHAPES = ["circle","rect","star","heart"];
+const EV_MOTION = ["fall","rise","float","burst","fountain"];
+
+function evList(o, re, what) {
+  if (o === undefined || o === null) return null;
+  const a = typeof o === "string" ? [o] : o;
+  if (!Array.isArray(a)) return what + " က စာ ဒါမှမဟုတ် စာရင်း ဖြစ်ရပါမယ်";
+  for (const x of a) {
+    if (typeof x !== "string" || !re.test(x.trim())) return what + " ပုံစံမှား: \"" + x + "\"";
+  }
+  return null;
+}
+function evColors(o, at) {
+  for (const k of ["color","fill","stroke"]) {
+    if (k in o && !(typeof o[k] === "string" && EV_COLOR.test(o[k]))) return at + "." + k + " အရောင်က #RRGGBB ပုံစံ ဖြစ်ရပါမယ်";
+  }
+  for (const k of ["colors","gradient"]) {
+    if (k in o) {
+      if (!Array.isArray(o[k])) return at + "." + k + " က စာရင်းဖြစ်ရပါမယ်";
+      for (let i = 0; i < o[k].length; i++) {
+        if (!(typeof o[k][i] === "string" && EV_COLOR.test(o[k][i]))) return at + "." + k + "[" + i + "] အရောင်က #RRGGBB ပုံစံ ဖြစ်ရပါမယ်";
+      }
+    }
+  }
+  return null;
+}
+function evGlyph(o, at, text, emitter) {
+  const n = ["emoji","path","shape","value"].filter(k => k in o).length;
+  if (text && !("value" in o)) return at + " မှာ \"value\" (စာ) လိုပါတယ်";
+  if (!text && n !== 1) return at + " မှာ emoji၊ value၊ path၊ shape ထဲက တစ်ခုတည်း ပါရပါမယ်";
+  if (emitter && "value" in o) return at + " (emitter) မှာ value မသုံးနိုင်ပါ";
+  if ("shape" in o && !EV_SHAPES.includes(o.shape)) return at + ".shape က circle၊ rect၊ star၊ heart ထဲက ဖြစ်ရပါမယ်";
+  if ("path" in o) {
+    if (typeof o.path !== "string" || !o.path || !EV_PATH.test(o.path)) return at + ".path က SVG path ပုံစံမှား (A/a arc အသုံးမပြုနိုင်ပါ)";
+  }
+  if ("emoji" in o && typeof o.emoji !== "string" && !Array.isArray(o.emoji)) return at + ".emoji က စာ ဒါမှမဟုတ် စာရင်း ဖြစ်ရပါမယ်";
+  return evColors(o, at);
+}
+function evSprite(o, at, text) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return at + " က object မဟုတ်ပါ";
+  const e = evGlyph(o, at, text, false);
+  if (e) return e;
+  if ("keys" in o) {
+    if (!Array.isArray(o.keys)) return at + ".keys က စာရင်းဖြစ်ရပါမယ်";
+    if (o.keys.length > 60) return at + ".keys အများဆုံး ၆၀ ပဲ ရပါတယ်";
+    for (let i = 0; i < o.keys.length; i++) {
+      const k = o.keys[i];
+      if (!k || typeof k.t !== "number" || k.t < 0) return at + ".keys[" + i + "] မှာ \"t\" (ms) လိုပါတယ်";
+      if ("ease" in k && !EV_EASE.includes(k.ease)) return at + ".keys[" + i + "].ease မသိပါ (linear၊ in၊ out၊ inOut၊ back၊ elastic၊ bounce)";
+    }
+  }
+  return null;
+}
+function evEmitter(o, at) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return at + " က object မဟုတ်ပါ";
+  const e = evGlyph(o, at, false, true);
+  if (e) return e;
+  if ("motion" in o && !EV_MOTION.includes(o.motion)) return at + ".motion က fall၊ rise၊ float၊ burst၊ fountain ထဲက ဖြစ်ရပါမယ်";
+  if ((o.rate ?? 20) > 120) return at + ".rate အများဆုံး ၁၂၀ ပဲ ရပါတယ်";
+  if ((o.max ?? 60) > 250) return at + ".max အများဆုံး ၂၅၀ ပဲ ရပါတယ်";
+  if ((o.count ?? 30) > 120) return at + ".count အများဆုံး ၁၂၀ ပဲ ရပါတယ်";
+  return null;
+}
+function evLayer(L, at) {
+  if (!L || typeof L !== "object" || Array.isArray(L)) return at + " က object မဟုတ်ပါ";
+  const kinds = ["sprite","text","emitter"].filter(k => k in L).length;
+  if (kinds !== 1) return at + " မှာ sprite၊ text၊ emitter ထဲက တစ်ခုတည်း ပါရပါမယ်";
+  if ("sprite" in L) return evSprite(L.sprite, at + ".sprite", false);
+  if ("text" in L) return evSprite(L.text, at + ".text", true);
+  return evEmitter(L.emitter, at + ".emitter");
+}
+function evValidate(text) {
+  if (!text || !text.trim()) return "JSON ဗလာဖြစ်နေပါတယ်";
+  if (text.length > EV_MAX) return "JSON အရမ်းရှည်နေပါတယ် (အများဆုံး " + EV_MAX + " လုံး)";
+  let root;
+  try { root = JSON.parse(text); }
+  catch (e) { return "JSON စာပုံစံ မမှန်ပါ: " + e.message + "\n(\" ကို ကွေးနေတဲ့ ” အဖြစ် ပြောင်းနေလို့လည်း ဖြစ်နိုင်ပါတယ်)"; }
+  if (!root || typeof root !== "object" || Array.isArray(root)) return "JSON က object ({ }) ဖြစ်ရပါမယ်";
+  const when = root.when;
+  if (!when || typeof when !== "object") return "\"when\" မပါပါ (ဘယ်ရက်ပြမလဲ)";
+  if (!("always" in when || "dates" in when || "yearly" in when || "weekdays" in when))
+    return "\"when\" ထဲမှာ always၊ dates၊ yearly၊ weekdays ထဲက တစ်ခုခု ပါရပါမယ်";
+  let err = evList(when.dates, EV_DATE, "when.dates (yyyy-MM-dd ဒါမှမဟုတ် yyyy-MM-dd..yyyy-MM-dd)")
+         || evList(when.yearly, EV_YEARLY, "when.yearly (MM-dd ဒါမှမဟုတ် MM-dd..MM-dd)");
+  if (err) return err;
+  const show = root.show === undefined ? "perDay" : root.show;
+  if (show !== "perDay" && show !== "perOpen") return "\"show\" က perDay ဒါမှမဟုတ် perOpen ဖြစ်ရပါမယ်";
+  const scene = root.scene;
+  if (!scene || typeof scene !== "object") return "\"scene\" မပါပါ";
+  const dur = scene.duration === undefined ? 6000 : Number(scene.duration);
+  if (!(dur >= 500 && dur <= 60000)) return "scene.duration က 500 ကနေ 60000 (ms) ကြားဖြစ်ရပါမယ်";
+  const layers = scene.layers;
+  if (!Array.isArray(layers) || !layers.length) return "scene.layers ဗလာဖြစ်နေပါတယ်";
+  if (layers.length > 140) return "layer အများဆုံး ၁၄၀ ပဲ ရပါတယ်";
+  for (let i = 0; i < layers.length; i++) {
+    err = evLayer(layers[i], "layers[" + i + "]");
+    if (err) return err;
+  }
+  if ("ambient" in root) {
+    const al = root.ambient && root.ambient.layers;
+    if (!Array.isArray(al) || !al.length) return "ambient.layers ဗလာဖြစ်နေပါတယ် (ambient က { \"layers\": [...] } ပုံစံ)";
+    if (al.length > 40) return "ambient layer အများဆုံး ၄၀ ပဲ ရပါတယ်";
+    for (let i = 0; i < al.length; i++) {
+      err = evLayer(al[i], "ambient.layers[" + i + "]");
+      if (err) return err;
+    }
+  }
+  return null;
+}
+function evWhen(js) {
+  try {
+    const w = JSON.parse(js).when || {};
+    if (w.always) return "နေ့တိုင်း";
+    const p = [];
+    if (w.dates) p.push("ရက်: " + [].concat(w.dates).join(", "));
+    if (w.yearly) p.push("နှစ်စဉ်: " + [].concat(w.yearly).join(", "));
+    if (w.weekdays) p.push("ရက်သတ္တပတ်: " + [].concat(w.weekdays).join(", "));
+    return p.join(" · ") || "—";
+  } catch (e) { return "JSON မှားနေ"; }
+}
+
+async function loadEvents() {
+  try { state.events = (await api("/api/events")).events || []; }
+  catch (e) { state.events = []; toast(e.message, true); }
+  if (!state.shopId && state.tab === 3) render();
+}
+
+function evTargetText(e) {
+  if (e.allShops === true) return "ဆိုင်အားလုံး";
+  const ids = Array.isArray(e.shops) ? e.shops : [];
+  if (!ids.length) return "ဆိုင် မရွေးရသေးပါ";
+  const names = ids.map(id => {
+    const s = (state.shops || []).find(x => x.__id === id);
+    return s ? (str(s.shopName) || id) : id;
+  });
+  return names.join(", ");
+}
+
+function renderEvents(main) {
+  $("title").textContent = "Events";
+  if (state.evEdit) { renderEventEdit(main); return; }
+  const list = state.events || [];
+  let html = `<div class="evbar"><button class="btn" id="evNew">+ Event အသစ်</button>
+    <span class="muted">${list.length} ခု</span></div>`;
+  if (!list.length) html += '<div class="empty">Event မရှိသေးပါ</div>';
+  html += list.map(e => {
+    const on = e.enabled === true;
+    return `<div class="card"><div class="evrow">
+      <div class="grow click" data-ev="${esc(e.__id)}" style="cursor:pointer">
+        <h3>${esc(str(e.name) || e.__id)} <span class="pill ${on?"on":"off"}">${on?"ON":"OFF"}</span></h3>
+        <div class="muted">${esc(evWhen(str(e.json)))}</div>
+        <div class="muted">ပြမယ့်ဆိုင်: ${esc(evTargetText(e))}</div>
+      </div>
+      <button class="btn small ghost" data-tg="${esc(e.__id)}">${on?"ပိတ်မယ်":"ဖွင့်မယ်"}</button>
+      <button class="btn small" data-ed="${esc(e.__id)}">ပြင်မယ်</button>
+    </div></div>`;
+  }).join("");
+  main.innerHTML = html;
+  $("evNew").addEventListener("click", () => {
+    state.evEdit = {id:"", name:"", enabled:true, allShops:false, shops:[], json:""};
+    render();
+  });
+  main.querySelectorAll("[data-ev],[data-ed]").forEach(el => el.addEventListener("click", () => {
+    const id = el.dataset.ev || el.dataset.ed;
+    const e = list.find(x => x.__id === id);
+    if (!e) return;
+    state.evEdit = {id:e.__id, name:str(e.name), enabled:e.enabled === true, allShops:e.allShops === true,
+      shops:(Array.isArray(e.shops) ? e.shops.slice() : []), json:prettyJson(str(e.json))};
+    render();
+  }));
+  main.querySelectorAll("[data-tg]").forEach(el => el.addEventListener("click", async () => {
+    const e = list.find(x => x.__id === el.dataset.tg);
+    if (!e) return;
+    el.disabled = true;
+    try {
+      await post("/api/event", {id:e.__id, name:str(e.name), enabled:!(e.enabled === true),
+        allShops:e.allShops === true, shops:Array.isArray(e.shops) ? e.shops : [], json:str(e.json)});
+      toast("ပြောင်းပြီးပါပြီ");
+    } catch (err) { toast(err.message, true); }
+    loadEvents();
+  }));
+}
+
+function prettyJson(t) {
+  try { return JSON.stringify(JSON.parse(t), null, 1); } catch (e) { return t; }
+}
+
+async function evTemplates() {
+  if (!state.evTpl) state.evTpl = (await api("/api/event/templates")).templates || {};
+  return state.evTpl;
+}
+
+function renderEventEdit(main) {
+  const ev = state.evEdit;
+  const shops = state.shops || [];
+  main.innerHTML = `
+    <div class="card">
+      <div class="evbar"><button class="btn small ghost" id="evBack">← Back</button>
+        <h3 style="margin:0">${ev.id ? "Event ပြင်မယ်" : "Event အသစ်"}</h3></div>
+      <label>နာမည်</label>
+      <input type="text" id="evName" value="${esc(ev.name)}" placeholder="ဥပမာ Christmas">
+      <label class="chk"><input type="checkbox" id="evOn" ${ev.enabled?"checked":""}> ဖွင့်ထားမယ် (ON)</label>
+      <label>ဘယ်ဆိုင်မှာ ပြမလဲ</label>
+      <label class="chk" style="margin-top:4px"><input type="radio" name="evT" value="all" ${ev.allShops?"checked":""}> ဆိုင်အားလုံး</label>
+      <label class="chk" style="margin-top:4px"><input type="radio" name="evT" value="sel" ${ev.allShops?"":"checked"}> ရွေးထားတဲ့ ဆိုင်များ (စမ်းသပ်ဖို့ ကိုယ့်ဆိုင်ပဲ ရွေးပါ)</label>
+      <div class="shoplist" id="evShops">${shops.map(s => `<label><input type="checkbox" value="${esc(s.__id)}" ${ev.shops.includes(s.__id)?"checked":""}> ${esc(str(s.shopName)||s.__id)}${str(s.shopLocation)?" · "+esc(str(s.shopLocation)):""}</label>`).join("") || '<span class="muted">ဆိုင်မရှိပါ</span>'}</div>
+      <label>JSON</label>
+      <div class="evbar"><select class="sel" id="evTplSel"><option value="">Template ရွေးမယ်…</option></select>
+        <button class="btn small ghost" id="evTplLoad">Template ထည့်မယ်</button>
+        <button class="btn small ghost" id="evCheck">Check</button>
+        <button class="btn small ghost" id="evFmt">Format</button></div>
+      <textarea class="json" id="evJson" spellcheck="false" placeholder='{"when":{"yearly":["12-24..12-26"]},"show":"perDay","scene":{...}}'>${esc(ev.json)}</textarea>
+      <div class="msg" id="evMsg"></div>
+      <div class="evbar" style="margin-top:12px">
+        <button class="btn" id="evSave">Save</button>
+        ${ev.id ? '<button class="btn danger" id="evDel">ဖျက်မယ်</button>' : ""}
+      </div>
+    </div>`;
+  const sync = () => {
+    ev.name = $("evName").value; ev.enabled = $("evOn").checked; ev.json = $("evJson").value;
+    ev.allShops = main.querySelector('input[name=evT]:checked').value === "all";
+    ev.shops = [...main.querySelectorAll("#evShops input:checked")].map(x => x.value);
+    $("evShops").style.opacity = ev.allShops ? ".4" : "1";
+  };
+  main.querySelectorAll("input").forEach(i => i.addEventListener("change", sync));
+  $("evJson").addEventListener("input", sync);
+  $("evName").addEventListener("input", sync);
+  sync();
+  $("evBack").addEventListener("click", () => { sync(); state.evEdit = null; render(); });
+  evTemplates().then(t => {
+    const sel = $("evTplSel");
+    if (!sel) return;
+    Object.keys(t).forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; sel.appendChild(o); });
+  }).catch(e => toast(e.message, true));
+  $("evTplLoad").addEventListener("click", async () => {
+    const k = $("evTplSel").value;
+    if (!k) { toast("Template ရွေးပါ", true); return; }
+    const t = await evTemplates();
+    const v = t[k];
+    $("evJson").value = typeof v === "string" ? prettyJson(v) : JSON.stringify(v, null, 1);
+    if (!$("evName").value.trim()) $("evName").value = k.replace(/\s*\(.*$/, "");
+    sync();
+    $("evMsg").style.color = "var(--good)";
+    $("evMsg").textContent = "Template ထည့်ပြီးပါပြီ";
+  });
+  $("evCheck").addEventListener("click", () => {
+    sync();
+    const e = evValidate(ev.json);
+    $("evMsg").style.color = e ? "var(--bad)" : "var(--good)";
+    $("evMsg").style.whiteSpace = "pre-wrap";
+    $("evMsg").textContent = e || ("✓ မှန်ပါတယ်။ ပြမယ့်ရက်: " + evWhen(ev.json));
+  });
+  $("evFmt").addEventListener("click", () => {
+    sync();
+    $("evJson").value = prettyJson(ev.json);
+    sync();
+  });
+  $("evSave").addEventListener("click", async () => {
+    sync();
+    const msg = $("evMsg");
+    msg.style.color = "var(--bad)"; msg.style.whiteSpace = "pre-wrap";
+    if (!ev.name.trim()) { msg.textContent = "နာမည် ထည့်ပါ"; return; }
+    if (!ev.allShops && !ev.shops.length) { msg.textContent = "ဆိုင်အားလုံး ဒါမှမဟုတ် ဆိုင်တစ်ဆိုင်ကို ရွေးပါ"; return; }
+    const e = evValidate(ev.json);
+    if (e) { msg.textContent = e; return; }
+    const b = $("evSave"); b.disabled = true; b.textContent = "Saving…";
+    try {
+      await post("/api/event", {id:ev.id, name:ev.name.trim(), enabled:ev.enabled, allShops:ev.allShops,
+        shops:ev.allShops ? [] : ev.shops, json:ev.json});
+      toast("သိမ်းပြီးပါပြီ");
+      state.evEdit = null;
+      await loadEvents();
+      render();
+    } catch (err) { msg.textContent = err.message; b.disabled = false; b.textContent = "Save"; }
+  });
+  const del = $("evDel");
+  if (del) del.addEventListener("click", () => showModal({
+    title: "ဖျက်မလား?", body: `<div class="muted">"${esc(ev.name)}" ကို ဖျက်ပါမယ်။</div>`,
+    buttons: [{label:"မဖျက်ဘူး", cls:"ghost", onClick: c => c()},
+      {label:"ဖျက်မယ်", cls:"danger", onClick: async c => {
+        c();
+        try { await post("/api/event/delete", {id:ev.id}); toast("ဖျက်ပြီးပါပြီ"); state.evEdit = null; await loadEvents(); render(); }
+        catch (err) { toast(err.message, true); }
+      }}]
+  }));
+}
+
+/* ---------- event effects (all admins) ---------- */
+const Fx = (() => {
+  const MAXP = 250, MAXL = 140, MAXDUR = 60000;
+  function mkRnd() { return Math.random; }
+  function colorOf(v, def) {
+    if (typeof v !== "string") return def;
+    const m = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.exec(v.trim());
+    if (!m) return def;
+    const h = m[1];
+    if (h.length === 6) return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16), 1];
+    return [parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16), parseInt(h.slice(6,8),16), parseInt(h.slice(0,2),16)/255];
+  }
+  function tint(c, a) {
+    const al = Math.max(0, Math.min(1, a)) * c[3];
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + al + ")";
+  }
+  function ease(n, t) {
+    t = Math.max(0, Math.min(1, t));
+    if (!n || n === "linear") return t;
+    if (n === "in") return t * t;
+    if (n === "out") return 1 - (1 - t) * (1 - t);
+    if (n === "inOut") return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    if (n === "back") { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+    if (n === "elastic") { if (t === 0 || t === 1) return t; return Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI / 3)) + 1; }
+    if (n === "bounce") {
+      const n1 = 7.5625, d1 = 2.75;
+      if (t < 1 / d1) return n1 * t * t;
+      if (t < 2 / d1) { t -= 1.5 / d1; return n1 * t * t + .75; }
+      if (t < 2.5 / d1) { t -= 2.25 / d1; return n1 * t * t + .9375; }
+      t -= 2.625 / d1; return n1 * t * t + .984375;
+    }
+    return t;
+  }
+
+  function create(scene, vars, onDone) {
+    const rnd = Math.random;
+    const dur = Math.max(500, Math.min(MAXDUR, Number(scene.duration) || 6000));
+    const loop = scene.loop === true, keep = scene.keep === true;
+    let density = 1, W = 0, H = 0, particles = 0;
+
+    function pDim(o, def) {
+      const d = {v: def, pct: false, rand: false, lo: 0, hi: 0};
+      const bare = x => {
+        if (typeof x === "number") return x;
+        if (typeof x === "string") { let s = x.trim(); if (s.endsWith("%")) s = s.slice(0, -1); const f = parseFloat(s); return isNaN(f) ? def : f; }
+        return def;
+      };
+      const isPct = x => typeof x === "string" && x.trim().endsWith("%");
+      if (typeof o === "number") d.v = o;
+      else if (typeof o === "string") {
+        let s = o.trim();
+        if (s.endsWith("%")) { d.pct = true; s = s.slice(0, -1); }
+        const f = parseFloat(s);
+        if (isNaN(f)) { d.v = def; d.pct = false; } else d.v = f;
+      } else if (o && typeof o === "object" && Array.isArray(o.rand) && o.rand.length >= 2) {
+        d.pct = isPct(o.rand[0]) || isPct(o.rand[1]);
+        d.lo = bare(o.rand[0]); d.hi = bare(o.rand[1]); d.rand = true; d.v = d.lo;
+      }
+      return d;
+    }
+    const fixD = d => d.rand ? {v: d.lo + rnd() * (d.hi - d.lo), pct: d.pct, rand: false, lo: 0, hi: 0} : d;
+    const pxD = (d, axis) => d.pct ? d.v / 100 * axis : d.v * density;
+    function range(o, key, a, b) {
+      const r = o[key];
+      if (Array.isArray(r) && r.length >= 2) { const x = Number(r[0]), y = Number(r[1]); return [Math.min(x, y), Math.max(x, y)]; }
+      if (Array.isArray(r) && r.length === 1) { const x = Number(r[0]); return [x, x]; }
+      if (typeof r === "number") return [r, r];
+      return [a, b];
+    }
+    const pick = r => r[0] + rnd() * (r[1] - r[0]);
+    const nz = (v, d) => (typeof v === "number" && isFinite(v)) ? v : d;
+
+    function Glyph(o, forceText) {
+      const g = {kind: "shape", symbols: null, shape: "circle", path: null, vw: 100, vh: 100, fill: [255,255,255,1],
+                 stroke: null, strokeW: 0, colors: null, gradient: null, bold: o.bold === true, radius: nz(o.radius, 0)};
+      g.fill = colorOf(o.color, g.fill);
+      if ("fill" in o) g.fill = colorOf(o.fill, g.fill);
+      g.stroke = "stroke" in o ? colorOf(o.stroke, null) : null;
+      g.strokeW = nz(o.strokeWidth, 0);
+      if (Array.isArray(o.colors) && o.colors.length) g.colors = o.colors.slice(0, 12).map(c => colorOf(c, [255,255,255,1]));
+      if (Array.isArray(o.gradient) && o.gradient.length >= 2) g.gradient = [colorOf(o.gradient[0], [255,255,255,1]), colorOf(o.gradient[1], [255,255,255,1])];
+      if (forceText || "value" in o) {
+        g.kind = "text";
+        let v = String(o.value == null ? "" : o.value);
+        for (const k in vars) v = v.split("{" + k + "}").join(vars[k]);
+        g.symbols = [v.slice(0, 80)];
+      } else if ("emoji" in o) {
+        g.kind = "emoji";
+        if (Array.isArray(o.emoji)) { g.symbols = o.emoji.slice(0, 12).map(String); if (!g.symbols.length) throw new Error("emoji"); }
+        else g.symbols = [String(o.emoji)];
+      } else if ("path" in o) {
+        g.kind = "path";
+        g.path = new Path2D(String(o.path));
+        if (Array.isArray(o.viewBox) && o.viewBox.length >= 2) { g.vw = Math.max(1, nz(o.viewBox[0], 100)); g.vh = Math.max(1, nz(o.viewBox[1], 100)); }
+        if ("fill" in o || "color" in o) g.fill = colorOf("fill" in o ? o.fill : o.color, [255,255,255,1]);
+        else if (g.stroke) g.fill = null;
+      } else if ("shape" in o) {
+        g.kind = "shape"; g.shape = String(o.shape);
+        if (g.shape === "star") {
+          g.star = new Path2D();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 === 0 ? .5 : .2;
+            const x = Math.cos(a) * r, y = Math.sin(a) * r;
+            if (i === 0) g.star.moveTo(x, y); else g.star.lineTo(x, y);
+          }
+          g.star.closePath();
+        } else if (g.shape === "heart") {
+          g.heart = new Path2D("M50,88 C20,66 6,48 6,31 C6,17 17,8 30,8 C39,8 46,13 50,20 C54,13 61,8 70,8 C83,8 94,17 94,31 C94,48 80,66 50,88 Z");
+        }
+      } else throw new Error("glyph");
+      g.baseColor = () => (g.kind === "shape" || g.kind === "text") ? (g.fill || [255,255,255,1]) : [255,255,255,1];
+      g.draw = (c, cx, cy, w, h, rot, alpha, tc, sym) => {
+        if (alpha <= .004) return;
+        c.save(); c.translate(cx, cy);
+        if (rot) c.rotate(rot * Math.PI / 180);
+        if (g.kind === "emoji" || g.kind === "text") {
+          c.font = (g.bold ? "bold " : "") + Math.max(1, w) + "px sans-serif";
+          c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = tint(tc, alpha);
+          c.fillText(g.symbols[Math.abs(sym) % g.symbols.length], 0, 0);
+        } else if (g.kind === "path") {
+          const s = Math.max(w, h) / Math.max(g.vw, g.vh);
+          c.scale(s, s); c.translate(-g.vw / 2, -g.vh / 2);
+          if (g.fill) { c.fillStyle = tint(g.fill, alpha); c.fill(g.path); }
+          if (g.stroke && g.strokeW > 0) {
+            c.lineJoin = "round"; c.lineCap = "round"; c.lineWidth = g.strokeW * density / s;
+            c.strokeStyle = tint(g.stroke, alpha); c.stroke(g.path);
+          }
+        } else {
+          if (g.gradient) {
+            const gr = c.createLinearGradient(0, -h / 2, 0, h / 2);
+            gr.addColorStop(0, tint(g.gradient[0], 1)); gr.addColorStop(1, tint(g.gradient[1], 1));
+            c.fillStyle = gr; c.globalAlpha = Math.max(0, Math.min(1, alpha));
+          } else c.fillStyle = tint(tc, alpha);
+          if (g.shape === "rect") {
+            const r = g.radius * density;
+            c.beginPath();
+            if (r > 0 && c.roundRect) c.roundRect(-w / 2, -h / 2, w, h, r); else c.rect(-w / 2, -h / 2, w, h);
+            c.fill();
+          } else if (g.shape === "star" && g.star) { c.scale(w, h); c.fill(g.star); }
+          else if (g.shape === "heart" && g.heart) { const s = Math.max(w, h) / 100; c.scale(s, s); c.translate(-50, -50); c.fill(g.heart); }
+          else { c.beginPath(); c.ellipse(0, 0, Math.max(.01, w / 2), Math.max(.01, h / 2), 0, 0, Math.PI * 2); c.fill(); }
+        }
+        c.restore();
+      };
+      return g;
+    }
+
+    function Sprite(o, text) {
+      const sp = {glyph: Glyph(o, text), keys: [], sizeDp: nz(o.size, text ? 20 : 48)};
+      sp.wDim = "w" in o ? fixD(pDim(o.w, sp.sizeDp)) : null;
+      sp.hDim = "h" in o ? fixD(pDim(o.h, sp.sizeDp)) : null;
+      sp.t0 = nz(o.t0, 0); sp.until = nz(o.until, 0); sp.repeat = o.repeat === true;
+      sp.symbol = Math.floor(rnd() * 1000);
+      sp.offX = nz(o.dx, 0); sp.offY = nz(o.dy, 0);
+      let cur = {t: 0, x: fixD(pDim(o.x, 50)), y: fixD(pDim(o.y, 50)), scale: nz(o.scale, 1), rotate: nz(o.rotate, 0), alpha: nz(o.alpha, 1), ease: null};
+      if (!("x" in o)) cur.x.pct = true;
+      if (!("y" in o)) cur.y.pct = true;
+      if (!Array.isArray(o.keys) || !o.keys.length) sp.keys.push(cur);
+      else {
+        for (const k of o.keys.slice(0, 60)) {
+          if (!k || typeof k !== "object") continue;
+          const nk = {t: nz(k.t, 0), x: "x" in k ? fixD(pDim(k.x, 0)) : cur.x, y: "y" in k ? fixD(pDim(k.y, 0)) : cur.y,
+                      scale: nz(k.scale, cur.scale), rotate: nz(k.rotate, cur.rotate), alpha: nz(k.alpha, cur.alpha), ease: k.ease || null};
+          sp.keys.push(nk); cur = nk;
+        }
+        if (!sp.keys.length) sp.keys.push(cur);
+      }
+      sp.step = () => {};
+      sp.reset = () => {};
+      sp.alive = t => {
+        if (sp.until > 0) return t < sp.until;
+        if (sp.repeat) return t < dur;
+        return t < sp.keys[sp.keys.length - 1].t + sp.t0;
+      };
+      sp.draw = (c, t) => {
+        if (t < sp.t0 || (sp.until > 0 && t > sp.until)) return;
+        let lt = t - sp.t0;
+        const last = sp.keys[sp.keys.length - 1].t;
+        if (sp.repeat && last > 0) lt = lt % last;
+        let a = sp.keys[0], b = a, f = 0;
+        for (let i = 0; i < sp.keys.length; i++) {
+          const k = sp.keys[i];
+          if (k.t <= lt) { a = k; b = i + 1 < sp.keys.length ? sp.keys[i + 1] : k; }
+        }
+        if (b !== a && b.t > a.t) f = ease(b.ease, (lt - a.t) / (b.t - a.t));
+        else if (b !== a) a = b;
+        const ax = pxD(a.x, W), bx = pxD(b.x, W), ay = pxD(a.y, H), by = pxD(b.y, H);
+        const x = ax + (bx - ax) * f + sp.offX * density, y = ay + (by - ay) * f + sp.offY * density;
+        const scale = a.scale + (b.scale - a.scale) * f, rot = a.rotate + (b.rotate - a.rotate) * f, alpha = a.alpha + (b.alpha - a.alpha) * f;
+        let sw = sp.wDim ? pxD(sp.wDim, W) : sp.sizeDp * density;
+        let sh = sp.hDim ? pxD(sp.hDim, H) : (sp.wDim ? sw : sp.sizeDp * density);
+        if (sp.glyph.kind !== "shape") { sw = sp.sizeDp * density; sh = sw; }
+        sp.glyph.draw(c, x, y, sw * scale, sh * scale, rot, alpha, sp.glyph.baseColor(), sp.symbol);
+      };
+      return sp;
+    }
+
+    function Emitter(o) {
+      const em = {glyph: Glyph(o, false), list: [], carry: 0, bursts: 0};
+      em.motion = String(o.motion || "fall");
+      const burst = em.motion === "burst";
+      em.size = range(o, "size", 14, 28); em.life = range(o, "life", burst ? 800 : 3000, burst ? 1600 : 6000);
+      em.speed = range(o, "speed", burst ? 80 : 40, burst ? 260 : 120); em.drift = range(o, "drift", -20, 20);
+      em.spin = range(o, "spin", 0, 0); em.spread = range(o, "spread", -25, 25);
+      em.gravity = nz(o.gravity, burst || em.motion === "fountain" ? 300 : 0);
+      em.sway = nz(o.sway, em.motion === "fall" || em.motion === "float" ? 12 : 0);
+      em.alphaMax = nz(o.alpha, 1); em.fade = o.fade !== false;
+      em.start = nz(o.start, 0); em.end = nz(o.end, 0);
+      em.rate = Math.max(0, Math.min(120, nz(o.rate, 20)));
+      em.max = Math.max(1, Math.min(MAXP, Math.floor(nz(o.max, 60))));
+      em.count = Math.max(1, Math.min(120, Math.floor(nz(o.count, 30))));
+      em.every = nz(o.every, 0);
+      em.px = pDim(o.x, 50); em.py = pDim(o.y, em.motion === "fountain" ? 100 : 50);
+      if (!("x" in o)) em.px.pct = true;
+      if (!("y" in o)) em.py.pct = true;
+      em.nextBurst = em.start;
+      em.reset = () => { em.list = []; em.carry = 0; em.nextBurst = em.start; em.bursts = 0; };
+      em.alive = () => em.list.length > 0;
+      em.colorPick = () => em.glyph.colors ? em.glyph.colors[Math.floor(rnd() * em.glyph.colors.length)] : em.glyph.baseColor();
+      em.spawn = (ox, oy) => {
+        const p = {};
+        p.size = pick(em.size) * density; p.life = pick(em.life) / 1000; p.spin = pick(em.spin);
+        p.rot = (em.glyph.kind === "emoji" || em.glyph.kind === "text") ? 0 : rnd() * 360;
+        if (em.spin[1] === 0 && em.spin[0] === 0) p.rot = 0;
+        p.phase = rnd() * 6.28; p.color = em.colorPick(); p.symbol = Math.floor(rnd() * 1000); p.age = 0;
+        const sp = pick(em.speed) * density, dr = pick(em.drift) * density;
+        switch (em.motion) {
+          case "rise": p.x = rnd() * W; p.y = H + p.size; p.vy = -sp; p.vx = dr; break;
+          case "float": p.x = rnd() * W; p.y = rnd() * H; p.vy = -sp * .3; p.vx = dr * .5; break;
+          case "burst": { const a = rnd() * Math.PI * 2; p.x = ox; p.y = oy; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp; break; }
+          case "fountain": { const a = (-90 + pick(em.spread)) * Math.PI / 180; p.x = ox; p.y = oy; p.vx = Math.cos(a) * sp * 2.2; p.vy = Math.sin(a) * sp * 2.2; break; }
+          default: p.x = rnd() * W; p.y = -p.size; p.vy = sp; p.vx = dr;
+        }
+        return p;
+      };
+      em.step = (dt, t) => {
+        const stop = em.end > 0 ? em.end : dur;
+        if (t >= em.start && t < stop) {
+          if (em.motion === "burst") {
+            if (t >= em.nextBurst && (em.every > 0 || em.bursts === 0)) {
+              const ox = pxD(fixD(em.px), W), oy = pxD(fixD(em.py), H);
+              for (let i = 0; i < em.count && particles < MAXP; i++) { em.list.push(em.spawn(ox, oy)); particles++; }
+              em.bursts++;
+              em.nextBurst = em.every > 0 ? t + em.every : Infinity;
+            }
+          } else {
+            em.carry += em.rate * dt;
+            while (em.carry >= 1) {
+              em.carry -= 1;
+              if (em.list.length >= em.max || particles >= MAXP) { em.carry = 0; break; }
+              em.list.push(em.spawn(pxD(fixD(em.px), W), pxD(fixD(em.py), H)));
+              particles++;
+            }
+          }
+        }
+        const g = em.gravity * density;
+        for (let i = em.list.length - 1; i >= 0; i--) {
+          const p = em.list[i];
+          p.age += dt; p.vy += g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
+          if (p.age >= p.life || p.y > H + p.size * 2 || p.y < -p.size * 3 || p.x < -p.size * 3 || p.x > W + p.size * 3) { em.list.splice(i, 1); particles--; }
+        }
+      };
+      em.draw = c => {
+        for (const p of em.list) {
+          const k = p.age / p.life;
+          let alpha = em.alphaMax;
+          if (em.fade && k > .7) alpha *= (1 - k) / .3;
+          let x = p.x;
+          if (em.sway > 0) x += Math.sin(p.age * 2 + p.phase) * em.sway * density;
+          em.glyph.draw(c, x, p.y, p.size, p.size, p.rot, alpha, p.color, p.symbol);
+        }
+      };
+      return em;
+    }
+
+    const items = [];
+    for (const L of (Array.isArray(scene.layers) ? scene.layers : []).slice(0, MAXL)) {
+      try {
+        if (L && L.sprite) items.push(Sprite(L.sprite, false));
+        else if (L && L.text) items.push(Sprite(L.text, true));
+        else if (L && L.emitter) items.push(Emitter(L.emitter));
+      } catch (e) {}
+    }
+    if (!items.length) return null;
+
+    const canvas = document.createElement("canvas");
+    canvas.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:100";
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    let raf = 0, running = true, t0 = 0, last = 0, finished = false;
+    function fit() {
+      const dpr = window.devicePixelRatio || 1;
+      W = window.innerWidth; H = window.innerHeight;
+      density = Math.max(1, Math.min(W, H) / 420);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    function stop() {
+      running = false; cancelAnimationFrame(raf);
+      window.removeEventListener("resize", fit);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    }
+    function frame(now) {
+      if (!running) return;
+      if (!t0) { t0 = now; last = now; }
+      let t = now - t0;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (t >= dur && loop) {
+        if (!keep) { particles = 0; items.forEach(i => i.reset()); }
+        t0 = now; t = 0;
+      }
+      ctx.clearRect(0, 0, W, H);
+      let alive = false;
+      for (const it of items) { it.step(dt, t); if (it.alive(t)) alive = true; }
+      for (const it of items) it.draw(ctx, t);
+      let over = t >= dur && !alive;
+      if (t > dur + 8000) over = true;
+      if (over && !loop) { stop(); if (!finished) { finished = true; if (onDone) onDone(); } return; }
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return {stop};
+  }
+
+  function inRange(v, a, b) { return v >= a && v <= b; }
+  function rangeMatch(spec, v, yearly) {
+    const s = String(spec).trim(), i = s.indexOf("..");
+    const a = i >= 0 ? s.slice(0, i).trim() : s, b = i >= 0 ? s.slice(i + 2).trim() : s;
+    if (yearly && a > b) return v >= a || v <= b;
+    return inRange(v, a, b);
+  }
+  function list(o) { return Array.isArray(o) ? o.slice(0, 400) : (typeof o === "string" ? [o] : []); }
+  function matches(when, d) {
+    if (!when) return false;
+    if (when.always === true) return true;
+    const p = n => String(n).padStart(2, "0");
+    const full = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()), md = full.slice(5);
+    if (list(when.dates).some(s => rangeMatch(s, full, false))) return true;
+    if (list(when.yearly).some(s => rangeMatch(s, md, true))) return true;
+    const dow = ["sun","mon","tue","wed","thu","fri","sat"][d.getDay()];
+    return list(when.weekdays).some(s => String(s).trim().toLowerCase().startsWith(dow));
+  }
+  function cget(k) {
+    const m = document.cookie.split("; ").find(x => x.startsWith(k + "="));
+    return m ? decodeURIComponent(m.slice(k.length + 1)) : "";
+  }
+  function cset(k, v) {
+    try { document.cookie = k + "=" + encodeURIComponent(v) + ";max-age=31536000;path=/;SameSite=Lax"; } catch (e) {}
+  }
+
+  let main = null, amb = null, lastRun = 0;
+  function stopAll() {
+    if (main) main.stop(); if (amb) amb.stop();
+    main = null; amb = null; lastRun = 0;
+  }
+  async function run() {
+    if (main && amb) return;
+    const now = Date.now();
+    if (now - lastRun < 20000) return;
+    lastRun = now;
+    let events;
+    try { events = (await api("/api/events/play")).events || []; } catch (e) { return; }
+    const today = new Date();
+    const day = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    for (const ev of events) {
+      let def;
+      try { def = JSON.parse(ev.json); } catch (e) { continue; }
+      if (!def || !matches(def.when, today)) continue;
+      if (!amb && def.ambient && Array.isArray(def.ambient.layers)) {
+        amb = create({duration: 60000, loop: true, keep: true, layers: def.ambient.layers}, {shop: ""}, null);
+      }
+      if (main || !def.scene) continue;
+      const perOpen = def.show === "perOpen";
+      const key = "fx_" + ev.id;
+      if (perOpen) { if (now - Number(cget(key) || 0) < 60000) continue; }
+      else if (cget(key) === day) continue;
+      main = create(def.scene, {shop: ""}, () => { main = null; });
+      if (main) cset(key, perOpen ? String(now) : day);
+    }
+  }
+  return {run, stopAll};
+})();
+
+function showModal({title, body, buttons}) {
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  const modal = document.createElement("div");
+  modal.className = "modal";
+  modal.innerHTML = `<h3>${esc(title)}</h3><div class="mbody">${body}</div>`;
+  const row = document.createElement("div");
+  row.className = "row";
+  const close = () => overlay.remove();
+  (buttons || []).forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "btn " + (b.cls || "");
+    btn.textContent = b.label;
+    btn.addEventListener("click", () => b.onClick(close));
+    row.appendChild(btn);
+  });
+  modal.appendChild(row);
+  overlay.appendChild(modal);
+  overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+  document.body.appendChild(overlay);
+}
+
+window.addEventListener("focus", () => { if (state.signedIn) Fx.run(); });
+boot();
+</script>
+</body>
+</html>
